@@ -1,0 +1,3327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE BEAUTY OF IMPERFECTION — Interactive Photography Experience</title>
+  <style>
+    :root {
+      --bg-paper: #F4F2ED;
+      --bg-panel: #EAE7E0;
+      --tray-white: #F8F8F7;
+      --tray-slot: #E3E2DF;
+      --ink-dark: #1C1C1C;
+      --ink-muted: #5E5B56;
+      --accent-red: #B8332A;
+      --border-subtle: rgba(28, 28, 28, 0.14);
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+      font-family: var(--font-sans);
+      cursor: default;
+    }
+
+    .app-viewport {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(36px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    /* Top Minimal Header Bar */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 120;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(to bottom, rgba(244,242,237,0.94), rgba(244,242,237,0));
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: var(--ink-dark);
+      color: #FFF;
+      border: 1px solid var(--ink-dark);
+      padding: 12px 26px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: transparent;
+      color: var(--ink-dark);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 20px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-dark);
+      background: #FFF;
+    }
+
+    /* =========================================
+       STAGE 1: HORIZONTAL LANDING PAGE + FULL-PHOTO STAMP WALL
+       ========================================= */
+    #stage-landing {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 56px 6vw 36px 7vw;
+      gap: 40px;
+      background: radial-gradient(circle at 75% 50%, #ECE7DD 0%, #F4F2ED 68%);
+    }
+
+    .landing-left {
+      flex: 0 0 44%;
+      max-width: 520px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .landing-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 3.9vw, 54px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .landing-subtitle {
+      font-size: 15px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 24px;
+    }
+
+    .landing-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.52;
+      border-left: 2px solid var(--ink-dark);
+      padding-left: 16px;
+      margin-bottom: 32px;
+      color: #2E2E2E;
+    }
+
+    /* Right Side Full-Photo Perforated Stamp Wall (12 Realistic Photographs) */
+    .landing-stamp-collage {
+      flex: 0 0 50%;
+      max-width: 550px;
+      background: #171716;
+      padding: 12px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.16);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stamp-tile {
+      position: relative;
+      background: #EFECE6;
+      padding: 5px;
+      aspect-ratio: 4 / 3;
+      background-image: radial-gradient(circle at 0 50%, #171716 2.5px, transparent 3px),
+                        radial-gradient(circle at 100% 50%, #171716 2.5px, transparent 3px),
+                        radial-gradient(circle at 50% 0, #171716 2.5px, transparent 3px),
+                        radial-gradient(circle at 50% 100%, #171716 2.5px, transparent 3px);
+      background-size: 10px 10px;
+      background-repeat: repeat-y, repeat-y, repeat-x, repeat-x;
+      background-position: left top, right top, left top, left bottom;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stamp-tile canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* =========================================
+       STAGE 2: TUTORIAL / INTRODUCTION PAGE
+       ========================================= */
+    #stage-intro {
+      align-items: center;
+      justify-content: center;
+      background: #EAE6DF;
+      padding: 48px 36px 28px 36px;
+    }
+
+    .intro-horizontal-card {
+      width: min(1020px, 94vw);
+      background: var(--tray-white);
+      border: 1px solid var(--border-subtle);
+      padding: 42px 48px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 42px;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+    }
+
+    .intro-academic-text {
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: #3A3835;
+      margin-bottom: 28px;
+    }
+
+    .intro-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      border-left: 1px solid var(--border-subtle);
+      padding-left: 32px;
+    }
+
+    .tutorial-heading {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .intro-step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .step-badge {
+      flex: 0 0 116px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-dark);
+      line-height: 1.25;
+    }
+
+    /* =========================================
+       STAGE 3: LIVING 360° PARK + MOUSE CAMERA + RIGHT KEY TRAY
+       ========================================= */
+    #stage-capture {
+      flex-direction: row;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .panorama-workspace {
+      flex: 1;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      background: #141821;
+      cursor: none;
+    }
+
+    .panorama-workspace.ui-hover-mode {
+      cursor: default;
+    }
+
+    #pano-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* HUD Controls inside 360° Workspace */
+    .pano-hud-top {
+      position: absolute;
+      top: 52px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 65;
+      cursor: default;
+    }
+
+    .hud-pill {
+      background: rgba(248, 248, 247, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0,0,0,0.14);
+      padding: 7px 13px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-cycle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #E8833A;
+      display: inline-block;
+      transition: background 0.5s ease;
+    }
+
+    /* Bottom Control Area: TONE Selector + Hint + 360° Source Credit */
+    .pano-hud-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      z-index: 65;
+      cursor: default;
+    }
+
+    .tone-control-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .tone-hint-badge {
+      background: rgba(28, 28, 28, 0.88);
+      color: #FFF;
+      padding: 4px 11px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(248, 248, 247, 0.95);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border: 1px solid rgba(0,0,0,0.18);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid rgba(0,0,0,0.08);
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      color: var(--ink-dark);
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      background: rgba(28, 28, 28, 0.08);
+      border-color: var(--ink-dark);
+    }
+
+    .filter-btn.active {
+      background: var(--ink-dark);
+      color: #FFF;
+      border-color: var(--ink-dark);
+      font-weight: bold;
+    }
+
+    .pano-credit {
+      background: rgba(28, 28, 28, 0.78);
+      color: rgba(255, 255, 255, 0.9);
+      padding: 7px 12px;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      max-width: 340px;
+      line-height: 1.4;
+    }
+
+    /* =========================================
+       MOUSE-FOLLOWING RETRO SILVER CAMERA
+       ========================================= */
+    #mouse-camera {
+      position: fixed;
+      width: 310px;
+      height: 186px;
+      pointer-events: none;
+      z-index: 45;
+      transform: translate(-112px, -104px);
+      transition: opacity 0.18s ease;
+      filter: drop-shadow(0 16px 28px rgba(0,0,0,0.35));
+    }
+
+    .camera-body {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #E5E5E2 0%, #C6C6C2 48%, #A2A29E 100%);
+      border: 2px solid #888884;
+      box-shadow:
+        inset 0 2px 3px rgba(255,255,255,0.85),
+        inset 0 -3px 6px rgba(0,0,0,0.28);
+      position: relative;
+      display: flex;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .camera-shutter-bump {
+      position: absolute;
+      top: -7px;
+      right: 48px;
+      width: 38px;
+      height: 7px;
+      background: linear-gradient(to right, #B8B8B4, #E8E8E6, #9E9E9A);
+      border-radius: 4px 4px 0 0;
+      border: 1px solid #7E7E7A;
+    }
+
+    .camera-top-finder {
+      position: absolute;
+      top: 8px;
+      left: 122px;
+      width: 24px;
+      height: 18px;
+      background: #232528;
+      border-radius: 4px;
+      border: 2px solid #8D8D89;
+      box-shadow: inset 0 0 5px rgba(100, 180, 255, 0.35);
+    }
+
+    .camera-brand-label {
+      position: absolute;
+      top: 12px;
+      left: 20px;
+      font-family: var(--font-serif);
+      font-weight: bold;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #464644;
+    }
+
+    .camera-lcd-bezel {
+      margin-top: 18px;
+      width: 174px;
+      height: 136px;
+      background: #6F6F6B;
+      border-radius: 6px;
+      padding: 5px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-lcd-screen {
+      width: 100%;
+      height: 100%;
+      background: #111;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #333;
+    }
+
+    #lcd-live-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .lcd-reticle {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle-box {
+      width: 44px;
+      height: 34px;
+      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      transition: all 0.18s ease;
+    }
+
+    .reticle-box.hunting {
+      border-color: #FFD166;
+      transform: scale(1.22);
+    }
+
+    .reticle-box.locked {
+      border-color: #06D6A0;
+      transform: scale(0.95);
+    }
+
+    .lcd-osd-top {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      right: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: rgba(255,255,255,0.92);
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .camera-controls-right {
+      flex: 1;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .cam-top-buttons {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .cam-mini-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #EFEFED, #9A9A96);
+      border: 1px solid #6E6E6A;
+    }
+
+    .cam-dpad-wheel {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ECECE9, #A6A6A2);
+      border: 1.5px solid #757571;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    .cam-dpad-center {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #F7F7F5, #B2B2AE);
+      border: 1px solid #6E6E6A;
+    }
+
+    .mouse-cursor-tag {
+      position: absolute;
+      bottom: -26px;
+      left: 8px;
+      background: rgba(28, 28, 28, 0.9);
+      color: #FFF;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       RIGHT-HAND MODULAR PHOTO KEY TRAY
+       ========================================= */
+    .right-key-tray {
+      width: 320px;
+      height: 100vh;
+      background: var(--tray-white);
+      border-left: 1px solid var(--border-subtle);
+      padding: 54px 16px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 80;
+      cursor: default;
+      box-shadow: -8px 0 24px rgba(0,0,0,0.04);
+    }
+
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .tray-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .tray-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tray-grid-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-right: 4px;
+      align-content: start;
+    }
+
+    .tray-pocket {
+      background: linear-gradient(180deg, #ECEBE8 0%, #DFDEDB 100%);
+      border: 1px solid #C9C8C4;
+      border-radius: 4px;
+      height: 102px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.07);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tray-pocket.filled {
+      background: #FFFFFF;
+      border-color: #9E9D99;
+      cursor: pointer;
+    }
+
+    .tray-pocket.filled:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-dark);
+    }
+
+    .pocket-tab {
+      font-family: var(--font-mono);
+      font-size: 8px;
+      color: var(--ink-muted);
+      text-align: center;
+      background: rgba(255,255,255,0.75);
+      border-radius: 2px;
+      padding: 1px 0;
+      letter-spacing: 0.05em;
+    }
+
+    .pocket-slot-body {
+      flex: 1;
+      margin-top: 4px;
+      border-radius: 2px;
+      background: rgba(0,0,0,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .pocket-slot-body img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pocket-empty-dash {
+      width: 12px;
+      height: 1.5px;
+      background: #B5B4B0;
+    }
+
+    .tray-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================
+       PHOTO PREVIEW MODAL (KEEP OR DISCARD)
+       ========================================= */
+    #preview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 23, 21, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      cursor: default;
+    }
+
+    #preview-modal.open {
+      display: flex;
+    }
+
+    .preview-horizontal-box {
+      background: var(--tray-white);
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: row;
+      gap: 32px;
+      align-items: center;
+      max-width: 820px;
+      width: 92vw;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+    }
+
+    .preview-photo-frame {
+      width: 420px;
+      height: 315px;
+      background: #111;
+      padding: 12px;
+      border: 1px solid #D5D4D0;
+      flex-shrink: 0;
+    }
+
+    .preview-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-decision-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .imperfection-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 4px 8px;
+      background: var(--bg-panel);
+      display: inline-block;
+      width: fit-content;
+      color: var(--accent-red);
+      font-weight: bold;
+    }
+
+    .decision-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    /* =========================================
+       STAGE 4: HORIZONTAL MEMORY CURATION (SELECT 3-6)
+       ========================================= */
+    #stage-curate {
+      flex-direction: column;
+      padding: 64px 48px 32px 48px;
+      justify-content: space-between;
+      background: var(--bg-paper);
+    }
+
+    .curate-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 16px;
+    }
+
+    .curate-horizontal-strip {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 24px 8px;
+    }
+
+    .curate-card {
+      flex: 0 0 230px;
+      background: #FFF;
+      padding: 12px 12px 34px 12px;
+      border: 2px solid transparent;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.06);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.22s ease;
+    }
+
+    .curate-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .curate-card.selected {
+      border-color: var(--accent-red);
+      box-shadow: 0 14px 32px rgba(184, 51, 42, 0.18);
+    }
+
+    .curate-card img {
+      width: 100%;
+      height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .curate-select-badge {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .curate-card.selected .curate-select-badge {
+      background: var(--accent-red);
+      color: #FFF;
+      border-color: var(--accent-red);
+    }
+
+    /* =========================================
+       STAGE 5: HORIZONTAL SUSPENDED EXHIBITION
+       ========================================= */
+    #stage-exhibition {
+      flex-direction: column;
+      padding-top: 48px;
+      background: #F6F5F2;
+    }
+
+    .exhibition-horizontal-scroller {
+      flex: 1;
+      width: 100vw;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      scroll-behavior: smooth;
+    }
+
+    .exh-intro-wall {
+      flex: 0 0 420px;
+      padding: 60px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--bg-paper);
+    }
+
+    .exh-suspended-wall {
+      flex: 0 0 1120px;
+      position: relative;
+      height: 100%;
+      background: radial-gradient(circle at 50% 45%, #FAF9F6 0%, #ECEAE4 100%);
+      border-right: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .suspension-hanger-bar {
+      position: absolute;
+      top: 22px;
+      left: 80px;
+      right: 80px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #thread-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .suspended-photo-node {
+      position: absolute;
+      width: 175px;
+      background: #FFFFFF;
+      padding: 10px 10px 30px 10px;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.08);
+      cursor: pointer;
+      z-index: 10;
+      transform-origin: top center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, opacity 0.6s ease;
+    }
+
+    .suspended-photo-node:hover {
+      transform: scale(1.06) rotate(0deg) !important;
+      box-shadow: 0 22px 44px rgba(0,0,0,0.2);
+      z-index: 20;
+    }
+
+    .suspended-photo-node img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .suspended-node-label {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .exh-reflection-wall {
+      flex: 0 0 540px;
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--bg-paper);
+    }
+
+    .reflection-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .reflection-chip {
+      text-align: left;
+      background: #FFF;
+      border: 1px solid var(--border-subtle);
+      padding: 11px 16px;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reflection-chip.chosen {
+      border-color: var(--accent-red);
+      background: #FDF7F6;
+      color: var(--accent-red);
+    }
+
+    #exh-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 19, 0.88);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+      cursor: default;
+    }
+
+    #exh-lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-card {
+      background: #FFF;
+      padding: 24px 24px 36px 24px;
+      max-width: 680px;
+      width: 90vw;
+      box-shadow: 0 25px 65px rgba(0,0,0,0.5);
+    }
+
+    .lightbox-card img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      background: #141414;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .lightbox-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    #shutter-flash {
+      position: fixed;
+      inset: 0;
+      background: #FFF;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 500;
+      transition: opacity 0.12s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="shutter-flash"></div>
+
+  <!-- Top Minimal Bar -->
+  <header class="top-bar">
+    <div>THE BEAUTY OF IMPERFECTION — COM5064</div>
+    <div id="stage-indicator" style="font-family: var(--font-mono); color: var(--ink-muted);">01 / LANDING</div>
+  </header>
+
+  <main class="app-viewport">
+    <!-- =====================================
+         STAGE 1: HORIZONTAL LANDING PAGE + FULL-PHOTO STAMP WALL
+         ===================================== -->
+    <section id="stage-landing" class="stage active">
+      <div class="landing-left">
+        <div class="eyebrow">Interactive Online Photography Exhibition</div>
+        <h1 class="landing-title">THE BEAUTY OF IMPERFECTION</h1>
+        <div class="landing-subtitle">An Interactive Photography Experience of Emotion &amp; Memory</div>
+        <p class="landing-quote">
+          “Not every moment is captured as we intended. Some are worth keeping anyway.”
+        </p>
+        <button class="btn-primary" onclick="goToStage('stage-intro', '02 / USER GUIDE')">
+          BEGIN YOUR JOURNEY →
+        </button>
+      </div>
+
+      <!-- Full-Photo Perforated Stamp Wall (All 12 Tiles are Realistic Photographs) -->
+      <div class="landing-stamp-collage" id="landing-stamp-grid">
+        <div class="stamp-tile"><canvas id="stamp-p1" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p2" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p3" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p4" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p5" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p6" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p7" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p8" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p9" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p10" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p11" width="360" height="270"></canvas></div>
+        <div class="stamp-tile"><canvas id="stamp-p12" width="360" height="270"></canvas></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STAGE 2: PRE-ENTRY TUTORIAL & ACADEMIC CONCEPT PAGE
+         ===================================== -->
+    <section id="stage-intro" class="stage">
+      <div class="intro-horizontal-card">
+        <div>
+          <div class="eyebrow">Conceptual Rationale &amp; How to Interact</div>
+          <h2 style="font-family: var(--font-serif); font-size: 31px; font-weight: 400; line-height: 1.18; margin-bottom: 16px;">
+            Finding perfection within the imperfect.
+          </h2>
+          <p class="intro-academic-text">
+            A photograph does not need to be technically flawless to hold personal meaning. While photographers and viewers alike often privilege sharp, technically perfected imagery, the subtle aesthetic beauty of imperfection is frequently overlooked. Through a participatory photography interaction, this website invites you to look beyond conventional standards and discover the quiet perfection within imperfect moments.
+          </p>
+          <button class="btn-primary" onclick="enterCaptureStage()">
+            ENTER LIVING 360° PARK →
+          </button>
+        </div>
+
+        <div class="intro-steps">
+          <div class="tutorial-heading">Interactive Controls Guide</div>
+          <div class="intro-step-item">
+            <span class="step-badge">🖱️ AIM<br/>MOVE MOUSE</span>
+            <span>Move your mouse inside the living 360° park to guide the silver camera viewfinder (normal cursor returns over menus).</span>
+          </div>
+          <div class="intro-step-item">
+            <span class="step-badge">RIGHT-CLICK<br/>OR ↑ ↓ ← →</span>
+            <span>Hold <strong>Right Mouse Button &amp; drag</strong>—or press the <strong>Arrow Keys</strong>—to pan 360° as sunset shifts into starlit night and sunrise.</span>
+          </div>
+          <div class="intro-step-item">
+            <span class="step-badge">LEFT-CLICK<br/>OR [SPACE]</span>
+            <span>Press <strong>Spacebar</strong> or <strong>Left-Click</strong> to capture swaying trees, strollers, dog walkers, or small animals roaming across the lakeside grassland.</span>
+          </div>
+          <div class="intro-step-item">
+            <span class="step-badge">TONE [1–5]<br/>&amp; KEY TRAY</span>
+            <span>Switch colour tones at the bottom bar before shooting. After each shot, choose <strong>Keep</strong> or <strong>Discard</strong> in the popup to fill your right-hand tray.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         STAGE 3: LIVING 360° PARK + MOUSE CAMERA + RIGHT TRAY
+         ===================================== -->
+    <section id="stage-capture" class="stage">
+      <div class="panorama-workspace" id="pano-workspace" oncontextmenu="return false;">
+        <canvas id="pano-canvas"></canvas>
+
+        <div class="pano-hud-top" id="hud-top-bar">
+          <div class="hud-pill">
+            <span>🖱️ Aim · Right-Drag / ↑↓←→ Pan 360°</span>
+          </div>
+          <div class="hud-pill" id="time-cycle-pill">
+            <span class="time-cycle-dot" id="time-cycle-dot"></span>
+            <span id="time-cycle-label">SUNSET · GOLDEN HOUR</span>
+          </div>
+          <div class="hud-pill" id="shot-counter-pill">
+            PHOTO 00 / 15
+          </div>
+        </div>
+
+        <div class="pano-hud-bottom" id="hud-bottom-bar">
+          <div class="tone-control-wrapper">
+            <div class="tone-hint-badge">
+              <span>🎨 TONE SELECTOR: Click below or press keys [1–5] to switch filter</span>
+            </div>
+            <div class="filter-strip">
+              <span style="font-family: var(--font-mono); font-size: 10px; padding: 0 6px; color: var(--ink-muted);">TONE:</span>
+              <button type="button" class="filter-btn active" data-filter="none" onclick="setFilter(this, 'none')">1 ORIGINAL</button>
+              <button type="button" class="filter-btn" data-filter="warm" onclick="setFilter(this, 'warm')">2 WARM</button>
+              <button type="button" class="filter-btn" data-filter="cool" onclick="setFilter(this, 'cool')">3 COOL</button>
+              <button type="button" class="filter-btn" data-filter="faded" onclick="setFilter(this, 'faded')">4 FADED</button>
+              <button type="button" class="filter-btn" data-filter="mono" onclick="setFilter(this, 'mono')">5 MONOCHROME</button>
+            </div>
+          </div>
+
+          <div class="pano-credit">
+            <strong>360° Dynamic Scene Source:</strong> Real-time HTML5 Canvas 360° Park Environment with Sunset–Night–Sunrise Cycle, Wind Physics &amp; Wildlife (COM5064).
+          </div>
+        </div>
+
+        <!-- Mouse-Following Retro Silver Canon-Style Digital Camera -->
+        <div id="mouse-camera">
+          <div class="camera-shutter-bump"></div>
+          <div class="camera-body">
+            <div class="camera-brand-label">CANON</div>
+            <div class="camera-top-finder"></div>
+
+            <!-- Left LCD Screen (Live Viewfinder) -->
+            <div class="camera-lcd-bezel">
+              <div class="camera-lcd-screen">
+                <canvas id="lcd-live-canvas" width="164" height="126"></canvas>
+                <div class="lcd-osd-top">
+                  <span>360° LIVE</span>
+                  <span id="lcd-filter-tag">ORIG</span>
+                </div>
+                <div class="lcd-reticle">
+                  <div class="reticle-box" id="reticle-box"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side Metallic Control Dial -->
+            <div class="camera-controls-right">
+              <div class="cam-top-buttons">
+                <div class="cam-mini-btn"></div>
+                <div class="cam-mini-btn"></div>
+              </div>
+              <div class="cam-dpad-wheel">
+                <div class="cam-dpad-center"></div>
+              </div>
+              <div class="cam-top-buttons">
+                <div class="cam-mini-btn"></div>
+                <div class="cam-mini-btn"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mouse-cursor-tag">
+            <span>🖱️</span>
+            <span>LEFT-CLICK / [SPACE] SNAP · RIGHT-DRAG PAN</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right-Hand Modular White-Grey Photo Key Tray -->
+      <aside class="right-key-tray" id="right-key-tray">
+        <div class="tray-header">
+          <span class="tray-title">PHOTO KEY TRAY</span>
+          <span class="tray-count" id="kept-count-label">0 / 15 KEPT</span>
+        </div>
+
+        <div class="tray-grid-scroll" id="tray-grid"></div>
+
+        <div class="tray-footer">
+          <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.4;">
+            Keep at least <strong>3 photographs</strong> to curate your memory exhibition.
+          </div>
+          <button class="btn-primary" id="btn-to-curate" style="width: 100%; opacity: 0.45;" disabled onclick="goToCuration()">
+            SELECT MEMORIES →
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- =====================================
+         STAGE 4: HORIZONTAL MEMORY CURATION (3-6 PHOTOS)
+         ===================================== -->
+    <section id="stage-curate" class="stage">
+      <div class="curate-header-row">
+        <div>
+          <div class="eyebrow">Step 04 · Personal Curation</div>
+          <h2 style="font-family: var(--font-serif); font-size: 30px; font-weight: 400;">
+            Some moments stay with us.
+          </h2>
+          <p style="font-size: 13px; color: var(--ink-muted); margin-top: 4px;">
+            Scroll horizontally through your kept captures and select <strong>3 to 6 photographs</strong> you want to remember.
+          </p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <span id="curate-counter" style="font-family: var(--font-mono); font-size: 12px;">SELECTED: 0 / 6</span>
+          <button class="btn-secondary" onclick="returnToCapture()">← BACK TO PARK</button>
+          <button class="btn-primary" id="btn-create-exhibition" disabled style="opacity: 0.45;" onclick="buildExhibition()">
+            CREATE MEMORY EXHIBITION →
+          </button>
+        </div>
+      </div>
+
+      <div class="curate-horizontal-strip" id="curate-strip"></div>
+    </section>
+
+    <!-- =====================================
+         STAGE 5: HORIZONTAL SUSPENDED EXHIBITION & REFLECTION
+         ===================================== -->
+    <section id="stage-exhibition" class="stage">
+      <div class="exhibition-horizontal-scroller" id="exh-scroller">
+        <div class="exh-intro-wall">
+          <div class="eyebrow">Personal Memory Exhibition</div>
+          <h2 style="font-family: var(--font-serif); font-size: 38px; font-weight: 400; line-height: 1.15; margin-bottom: 18px;">
+            MOMENTS I KEPT
+          </h2>
+          <p style="font-family: var(--font-serif); font-style: italic; font-size: 16px; line-height: 1.6; color: #333; margin-bottom: 24px;">
+            “You came to capture moments. You chose what to keep. These are the imperfect moments that stayed with you.”
+          </p>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">
+            SCROLL HORIZONTALLY → · CLICK ANY PHOTO TO INSPECT
+          </div>
+        </div>
+
+        <div class="exh-suspended-wall" id="exh-wall">
+          <svg class="suspension-hanger-bar" viewBox="0 0 960 40" preserveAspectRatio="none">
+            <path d="M 480 2 C 488 2, 492 10, 480 14 L 480 18 L 120 34 L 840 34 L 480 18" fill="none" stroke="#1C1C1C" stroke-width="2.5"/>
+            <line x1="40" y1="34" x2="920" y2="34" stroke="#1C1C1C" stroke-width="2"/>
+          </svg>
+          <svg id="thread-svg-layer" viewBox="0 0 1120 650" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="exh-reflection-wall">
+          <div class="eyebrow">Step 06 · Reflection</div>
+          <h3 style="font-family: var(--font-serif); font-size: 26px; font-weight: 400; line-height: 1.25;">
+            Were they perfect? Or did they mean something to you?
+          </h3>
+
+          <div class="reflection-options">
+            <button class="reflection-chip" onclick="this.classList.toggle('chosen')">
+              “I kept it because it made me feel something.”
+            </button>
+            <button class="reflection-chip" onclick="this.classList.toggle('chosen')">
+              “I liked its imperfections.”
+            </button>
+            <button class="reflection-chip" onclick="this.classList.toggle('chosen')">
+              “It reminded me of a quiet sunset memory.”
+            </button>
+            <button class="reflection-chip" onclick="this.classList.toggle('chosen')">
+              “I just wanted to keep it.”
+            </button>
+          </div>
+
+          <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 22px;">
+            <strong>PERFECTLY IMPERFECT.</strong> Not every photograph needs to be technically flawless to become a lasting memory.
+          </p>
+
+          <div style="display: flex; gap: 12px;">
+            <button class="btn-primary" onclick="location.reload()">RESTART EXPERIENCE</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Photo Preview Modal (Keep / Discard) -->
+  <div id="preview-modal">
+    <div class="preview-horizontal-box">
+      <div class="preview-photo-frame">
+        <img id="preview-img" src="" alt="Captured photograph preview" />
+      </div>
+      <div class="preview-decision-panel">
+        <span class="imperfection-tag" id="preview-imperfection-label">IMPERFECTION: MISSED FOCUS</span>
+        <h3 style="font-family: var(--font-serif); font-size: 24px; font-weight: 400;">
+          Imperfect, yet uniquely captured.
+        </h3>
+        <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
+          Every capture carries an unscripted optical flaw. Would you like to preserve this photograph in your right-hand Photo Key Tray or discard it?
+        </p>
+        <div class="decision-buttons">
+          <button class="btn-primary" onclick="keepCurrentPhoto()">KEEP PHOTO</button>
+          <button class="btn-secondary" onclick="discardCurrentPhoto()">DISCARD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exhibition Photo Inspection Lightbox -->
+  <div id="exh-lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Exhibition photograph" />
+      <div class="lightbox-meta">
+        <span id="lightbox-caption">MOMENT #01 · MOTION BLUR</span>
+        <button class="btn-secondary" style="padding: 6px 14px;" onclick="document.getElementById('exh-lightbox').classList.remove('open')">
+          CLOSE [ESC]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       STATE & CONFIGURATION
+       ============================================================ */
+    const MAX_SHOTS = 15;
+    let shotsTaken = 0;
+    let keptPhotos = [];
+    let selectedMemoryIds = new Set();
+    let currentFilter = 'none';
+    let pendingCapture = null;
+    let isCapturing = false;
+
+    // 360° Panorama Camera Angles
+    let lon = 180;
+    let lat = 0;
+    let isRightDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartLon = 0;
+    let dragStartLat = 0;
+    let panVelocityX = 0;
+    let panVelocityY = 0;
+    const keysPressed = {};
+
+    // Mouse-following camera state
+    let mouseX = window.innerWidth * 0.4;
+    let mouseY = window.innerHeight * 0.5;
+    let camX = mouseX;
+    let camY = mouseY;
+    let isPointerInside360 = false;
+
+    // Dynamic 360° Equirectangular World Buffer (2400 x 1200)
+    const PANO_W = 2400;
+    const PANO_H = 1200;
+    const panoSourceCanvas = document.createElement('canvas');
+    panoSourceCanvas.width = PANO_W;
+    panoSourceCanvas.height = PANO_H;
+    const panoSourceCtx = panoSourceCanvas.getContext('2d');
+
+    // Time-of-Day Cycle State (0.0 -> 1.0 looping continuously: Sunset -> Night -> Sunrise -> Morning -> Sunset)
+    let cyclePhase = 0.05;
+    const CYCLE_SPEED = 0.00028;
+
+    // Dynamic Entities inside the 360° Park
+    const stars = Array.from({ length: 140 }, (_, i) => ({
+      x: (i * 193) % PANO_W,
+      y: 28 + ((i * 71) % (PANO_H * 0.44)),
+      r: (i % 3 === 0) ? 1.8 : 1.1,
+      twinkleOffset: i * 0.9
+    }));
+
+    const driftingLeaves = Array.from({ length: 42 }, (_, i) => ({
+      x: (i * 157) % PANO_W,
+      y: 240 + ((i * 83) % 620),
+      vx: 0.55 + (i % 4) * 0.25,
+      vy: 0.22 + (i % 3) * 0.14,
+      size: 3.5 + (i % 3),
+      phase: i * 0.7,
+      color: i % 2 === 0 ? '#D97B38' : '#7C9448'
+    }));
+
+    const fireflies = Array.from({ length: 36 }, (_, i) => ({
+      x: (i * 211) % PANO_W,
+      y: 660 + ((i * 59) % 340),
+      phase: i * 1.1
+    }));
+
+    // Moving Park Walkers, Couples & Dog Walkers along the 360° Promenade
+    const dynamicActors = [
+      { x: 260,  speed: 0.42,  dir: 1,  scale: 1.0,  type: 'dogWalker', coat: '#3A4438', dogColor: '#C98A4B' },
+      { x: 640,  speed: 0.28,  dir: 1,  scale: 0.96, type: 'couple',    coat: '#2B303A', coat2: '#6A443E' },
+      { x: 980,  speed: 0.36,  dir: -1, scale: 0.94, type: 'walker',    coat: '#39424E' },
+      { x: 1180, speed: 0.0,   dir: 1,  scale: 1.04, type: 'benchPair', coat: '#2E3540', coat2: '#754C3E' },
+      { x: 1480, speed: 0.24,  dir: -1, scale: 0.92, type: 'couple',    coat: '#343A46', coat2: '#5B4842' },
+      { x: 1760, speed: 0.48,  dir: 1,  scale: 1.02, type: 'dogWalker', coat: '#2D343E', dogColor: '#EAE6DF' },
+      { x: 2050, speed: 0.31,  dir: -1, scale: 0.95, type: 'walker',    coat: '#4A3E3B' },
+      { x: 2240, speed: 0.0,   dir: 1,  scale: 1.05, type: 'benchPair', coat: '#252B33', coat2: '#63433B' }
+    ];
+
+    // Small Animals roaming naturally on the Grassland Meadow inside the 360° world
+    const grasslandAnimals = [
+      { x: 180,  yOffset: 28, speed: 0.26, dir: 1,  species: 'puppy',    scale: 1.0,  phase: 0.4 },
+      { x: 520,  yOffset: 54, speed: 0.18, dir: -1, species: 'cat',      scale: 0.95, phase: 1.7 },
+      { x: 860,  yOffset: 22, speed: 0.34, dir: 1,  species: 'squirrel', scale: 0.92, phase: 2.9 },
+      { x: 1280, yOffset: 48, speed: 0.22, dir: -1, species: 'puppy',    scale: 1.05, phase: 4.1 },
+      { x: 1620, yOffset: 32, speed: 0.29, dir: 1,  species: 'cat',      scale: 0.96, phase: 5.2 },
+      { x: 1960, yOffset: 58, speed: 0.32, dir: -1, species: 'squirrel', scale: 0.94, phase: 0.9 },
+      { x: 2290, yOffset: 36, speed: 0.24, dir: 1,  species: 'puppy',    scale: 1.0,  phase: 3.3 }
+    ];
+
+    // Fixed Grassland Burrows / Home Spots where curious animals emerge from, walk to camera range, stay 5s, and return (~5 min irregular interval)
+    const fixedAnimalHomes = [
+      { x: 340,  yOffset: 66, species: 'puppy',    scale: 1.08 },
+      { x: 920,  yOffset: 62, species: 'cat',      scale: 1.04 },
+      { x: 1540, yOffset: 68, species: 'squirrel', scale: 1.02 },
+      { x: 2110, yOffset: 64, species: 'puppy',    scale: 1.08 }
+    ];
+
+    const visitingCameraAnimal = {
+      state: 'idle',        // 'idle' | 'walking_to' | 'staying' | 'walking_back'
+      nextSpawnMs: null,    // Initialized when entering park (~1 min +/- 12s irregular interval)
+      stateStartMs: 0,
+      homeX: 340,
+      homeYOffset: 66,
+      targetX: 1200,
+      targetYOffset: 30,
+      currentX: 340,
+      currentYOffset: 66,
+      proximity: 0,         // 0 = back on meadow, 1 = right up close to the camera lens
+      dir: 1,
+      species: 'puppy',
+      scale: 1.08,
+      phase: 1.2
+    };
+
+    function scheduleNextAnimalVisit(nowMs) {
+      // Irregular interval around 1 minute (60,000 ms +/- 12,000 ms -> 48s to 72s)
+      const oneMinuteMs = 60 * 1000;
+      const jitterMs = (Math.random() * 2 - 1) * 12 * 1000;
+      visitingCameraAnimal.nextSpawnMs = nowMs + oneMinuteMs + jitterMs;
+    }
+
+    function shortestWrappedDelta(fromX, toX, wrapW) {
+      let d = (toX - fromX) % wrapW;
+      if (d > wrapW / 2) d -= wrapW;
+      if (d < -wrapW / 2) d += wrapW;
+      return d;
+    }
+
+    /* ============================================================
+       COLOR INTERPOLATION HELPERS FOR SUNSET -> NIGHT -> SUNRISE
+       ============================================================ */
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function lerpColor(hexA, hexB, t) {
+      const a = hexToRgb(hexA);
+      const b = hexToRgb(hexB);
+      const r = Math.round(a[0] + (b[0] - a[0]) * t);
+      const g = Math.round(a[1] + (b[1] - a[1]) * t);
+      const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      return `rgb(${r},${g},${bl})`;
+    }
+
+    function getAtmospherePalette(phase) {
+      const keyframes = [
+        { p: 0.00, skyTop: '#1E2D46', skyMid: '#9B5A62', skyLow: '#F5AD58', lakeTop: '#F0AE64', lakeBot: '#2B3340', nightAlpha: 0.05, sunY: 0.49, label: 'SUNSET · GOLDEN HOUR', dot: '#E8833A' },
+        { p: 0.22, skyTop: '#12192B', skyMid: '#3C3252', skyLow: '#9E5358', lakeTop: '#8A4B52', lakeBot: '#181E2B', nightAlpha: 0.55, sunY: 0.56, label: 'DUSK · TWILIGHT', dot: '#8E5572' },
+        { p: 0.42, skyTop: '#080C17', skyMid: '#10182B', skyLow: '#1C2842', lakeTop: '#18243B', lakeBot: '#090D16', nightAlpha: 1.00, sunY: 0.65, label: 'NIGHT · STARLIT PARK', dot: '#3A5BA0' },
+        { p: 0.64, skyTop: '#18233C', skyMid: '#6E4E6E', skyLow: '#F29B7E', lakeTop: '#E5967B', lakeBot: '#1E2638', nightAlpha: 0.35, sunY: 0.52, label: 'SUNRISE · FIRST LIGHT', dot: '#E58A7B' },
+        { p: 0.82, skyTop: '#2B4C7E', skyMid: '#7BA4C7', skyLow: '#F7D08A', lakeTop: '#E5C384', lakeBot: '#2D4259', nightAlpha: 0.00, sunY: 0.42, label: 'MORNING · BREEZY PARK', dot: '#E5B85C' },
+        { p: 1.00, skyTop: '#1E2D46', skyMid: '#9B5A62', skyLow: '#F5AD58', lakeTop: '#F0AE64', lakeBot: '#2B3340', nightAlpha: 0.05, sunY: 0.49, label: 'SUNSET · GOLDEN HOUR', dot: '#E8833A' }
+      ];
+
+      let k0 = keyframes[0], k1 = keyframes[1];
+      for (let i = 0; i < keyframes.length - 1; i++) {
+        if (phase >= keyframes[i].p && phase <= keyframes[i + 1].p) {
+          k0 = keyframes[i];
+          k1 = keyframes[i + 1];
+          break;
+        }
+      }
+      const span = (k1.p - k0.p) || 1;
+      const t = (phase - k0.p) / span;
+
+      return {
+        skyTop: lerpColor(k0.skyTop, k1.skyTop, t),
+        skyMid: lerpColor(k0.skyMid, k1.skyMid, t),
+        skyLow: lerpColor(k0.skyLow, k1.skyLow, t),
+        lakeTop: lerpColor(k0.lakeTop, k1.lakeTop, t),
+        lakeBot: lerpColor(k0.lakeBot, k1.lakeBot, t),
+        nightAlpha: k0.nightAlpha + (k1.nightAlpha - k0.nightAlpha) * t,
+        sunY: k0.sunY + (k1.sunY - k0.sunY) * t,
+        label: t < 0.5 ? k0.label : k1.label,
+        dot: t < 0.5 ? k0.dot : k1.dot
+      };
+    }
+
+    /* ============================================================
+       REALISTIC FULL-PHOTO LANDING PAGE STAMP WALL (12 PHOTOGRAPHS)
+       ============================================================ */
+    function applyAnalogPhotoFinish(ctx, w, h, options = {}) {
+      const { mono = false, leakColor = 'rgba(255, 165, 95, 0.16)', grainCount = 950 } = options;
+
+      if (mono) {
+        const temp = document.createElement('canvas');
+        temp.width = w;
+        temp.height = h;
+        const tCtx = temp.getContext('2d');
+        tCtx.filter = 'grayscale(1) contrast(1.26) brightness(0.97)';
+        tCtx.drawImage(ctx.canvas, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(temp, 0, 0);
+      } else if (leakColor) {
+        const leak = ctx.createLinearGradient(0, 0, w * 0.45, h);
+        leak.addColorStop(0, leakColor);
+        leak.addColorStop(1, 'rgba(255, 165, 95, 0)');
+        ctx.fillStyle = leak;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Subtle analog film grain
+      for (let i = 0; i < grainCount; i++) {
+        const gx = (i * 73) % w;
+        const gy = (i * 137) % h;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.065)';
+        ctx.fillRect(gx, gy, 1.5, 1.5);
+      }
+
+      // Natural optical lens vignette
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.28, w * 0.5, h * 0.5, w * 0.68);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function renderLandingStampCollage() {
+      const drawTile = (id, renderFn, finishOpts) => {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        renderFn(ctx, w, h);
+        applyAnalogPhotoFinish(ctx, w, h, finishOpts);
+      };
+
+      // 1. Golden Hour Lakeside Promenade with Dog Walker
+      drawTile('stamp-p1', (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.56);
+        sky.addColorStop(0, '#2A3B59');
+        sky.addColorStop(0.55, '#B5695B');
+        sky.addColorStop(1, '#F6B462');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.56);
+
+        const sun = ctx.createRadialGradient(w * 0.64, h * 0.48, 4, w * 0.64, h * 0.48, 95);
+        sun.addColorStop(0, 'rgba(255,252,235,0.98)');
+        sun.addColorStop(0.35, 'rgba(255,205,120,0.6)');
+        sun.addColorStop(1, 'rgba(255,205,120,0)');
+        ctx.fillStyle = sun;
+        ctx.fillRect(0, 0, w, h * 0.65);
+
+        const lake = ctx.createLinearGradient(0, h * 0.56, 0, h);
+        lake.addColorStop(0, '#E39C5D');
+        lake.addColorStop(1, '#262F3D');
+        ctx.fillStyle = lake;
+        ctx.fillRect(0, h * 0.56, w, h * 0.44);
+
+        ctx.fillStyle = 'rgba(255,235,175,0.45)';
+        for (let i = 0; i < 28; i++) {
+          const rw = 16 + i * 2.2;
+          ctx.fillRect(w * 0.64 - rw / 2 + Math.sin(i) * 5, h * 0.57 + i * 3.8, rw, 1.4);
+        }
+
+        // Promenade & Walker + Dog silhouette
+        ctx.fillStyle = '#1E2024';
+        ctx.fillRect(0, h * 0.78, w, h * 0.22);
+        ctx.fillRect(0, h * 0.74, w, 2);
+        ctx.fillRect(w * 0.34, h * 0.58, 9, 44);
+        ctx.beginPath(); ctx.arc(w * 0.34 + 4.5, h * 0.55, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,230,200,0.45)';
+        ctx.beginPath(); ctx.moveTo(w * 0.36, h * 0.67); ctx.lineTo(w * 0.43, h * 0.73); ctx.stroke();
+        ctx.fillRect(w * 0.43, h * 0.72, 13, 7);
+        ctx.fillRect(w * 0.46, h * 0.69, 5, 5);
+      }, { leakColor: 'rgba(255, 150, 70, 0.2)' });
+
+      // 2. Rain-Streaked City Streetlights at Dusk (Bokeh + Wet Reflections)
+      drawTile('stamp-p2', (ctx, w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#161C2B');
+        bg.addColorStop(0.55, '#2C293D');
+        bg.addColorStop(1, '#12151E');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const orbs = [
+          { x: 0.22, y: 0.32, r: 18, c: 'rgba(255, 200, 110, 0.55)' },
+          { x: 0.48, y: 0.38, r: 14, c: 'rgba(255, 110, 90, 0.5)' },
+          { x: 0.76, y: 0.28, r: 22, c: 'rgba(255, 220, 145, 0.6)' },
+          { x: 0.62, y: 0.44, r: 11, c: 'rgba(130, 195, 255, 0.45)' }
+        ];
+        orbs.forEach(o => {
+          const g = ctx.createRadialGradient(w * o.x, h * o.y, 1, w * o.x, h * o.y, o.r);
+          g.addColorStop(0, o.c);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(w * o.x, h * o.y, o.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        for (let i = 0; i < 45; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(255,195,110,0.18)' : 'rgba(255,95,85,0.14)';
+          ctx.fillRect(w * (0.15 + (i % 7) * 0.1), h * 0.56 + (i * 2.5), 14 + (i % 5) * 6, 2);
+        }
+
+        ctx.fillStyle = '#0F1117';
+        ctx.beginPath();
+        ctx.arc(w * 0.42, h * 0.52, 22, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(w * 0.41, h * 0.52, 8, 48);
+      }, { leakColor: 'rgba(255, 110, 80, 0.14)' });
+
+      // 3. Sunlit Autumn Grove with Dappled Foliage
+      drawTile('stamp-p3', (ctx, w, h) => {
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#5A7247');
+        bg.addColorStop(0.5, '#C89B54');
+        bg.addColorStop(1, '#2D3A22');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 240, 185, 0.18)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.75, 0); ctx.lineTo(w, 0); ctx.lineTo(w * 0.42, h); ctx.lineTo(w * 0.18, h);
+        ctx.fill();
+        ctx.restore();
+
+        [0.18, 0.44, 0.72, 0.88].forEach((tx, idx) => {
+          ctx.fillStyle = idx % 2 === 0 ? '#24211D' : '#35312B';
+          ctx.fillRect(w * tx, 0, 10 + (idx % 2) * 5, h);
+        });
+
+        for (let i = 0; i < 42; i++) {
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(242,175,78,0.45)' : 'rgba(65,88,42,0.48)';
+          ctx.beginPath();
+          ctx.arc((i * 41) % w, (i * 29) % h, 10 + (i % 4) * 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }, { leakColor: 'rgba(255, 200, 110, 0.18)' });
+
+      // 4. Monochrome: Misty Morning Pier
+      drawTile('stamp-p4', (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#CFD3D6');
+        sky.addColorStop(0.52, '#ECEEEB');
+        sky.addColorStop(0.53, '#9AA0A6');
+        sky.addColorStop(1, '#4C5157');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(125, 130, 136, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.52);
+        ctx.quadraticCurveTo(w * 0.35, h * 0.41, w * 0.72, h * 0.49);
+        ctx.lineTo(w, h * 0.46);
+        ctx.lineTo(w, h * 0.52);
+        ctx.fill();
+
+        ctx.fillStyle = '#2A2C2E';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.28, h);
+        ctx.lineTo(w * 0.49, h * 0.55);
+        ctx.lineTo(w * 0.52, h * 0.55);
+        ctx.lineTo(w * 0.72, h);
+        ctx.fill();
+
+        for (let i = 0; i < 6; i++) {
+          const t = i / 5;
+          const pxL = w * (0.27 + t * 0.21);
+          const pxR = w * (0.73 - t * 0.20);
+          const py = h * (0.94 - t * 0.38);
+          const ph = 24 * (1 - t * 0.65);
+          ctx.fillRect(pxL, py - ph, 4 * (1 - t * 0.5), ph);
+          ctx.fillRect(pxR, py - ph, 4 * (1 - t * 0.5), ph);
+        }
+      }, { mono: true });
+
+      // 5. Monochrome: Raindrops on Window Glass with City Bokeh
+      drawTile('stamp-p5', (ctx, w, h) => {
+        ctx.fillStyle = '#2D3033';
+        ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 16; i++) {
+          const g = ctx.createRadialGradient((i * 59) % w, (i * 43) % h, 2, (i * 59) % w, (i * 43) % h, 26);
+          g.addColorStop(0, 'rgba(240,240,240,0.35)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc((i * 59) % w, (i * 43) % h, 26, 0, Math.PI * 2); ctx.fill();
+        }
+        for (let d = 0; d < 55; d++) {
+          const dx = (d * 67 + 19) % w;
+          const dy = (d * 47 + 11) % h;
+          const dr = 2 + (d % 4) * 1.4;
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(dx, dy, dr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(20,20,20,0.55)';
+          ctx.beginPath(); ctx.arc(dx + 0.8, dy + 1.2, dr * 0.72, 0, Math.PI * 2); ctx.fill();
+        }
+      }, { mono: true });
+
+      // 6. Monochrome: Afternoon Crosswalk & Motion-Blurred Cyclist
+      drawTile('stamp-p6', (ctx, w, h) => {
+        ctx.fillStyle = '#4B4E52';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#B8BCC0';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.32, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(w * 0.65, h);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(250,250,250,0.75)';
+        for (let s = 0; s < 6; s++) {
+          ctx.fillRect(w * 0.14 + s * 48, h * 0.68, 28, 52);
+        }
+
+        ctx.save();
+        ctx.filter = 'blur(2.5px)';
+        ctx.strokeStyle = '#18191B';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(w * 0.48, h * 0.64, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(w * 0.62, h * 0.64, 15, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#18191B';
+        ctx.fillRect(w * 0.52, h * 0.42, 12, 26);
+        ctx.beginPath(); ctx.arc(w * 0.55, h * 0.38, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }, { mono: true });
+
+      // 7. Twilight Over the Suspension Bridge
+      drawTile('stamp-p7', (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        sky.addColorStop(0, '#192542');
+        sky.addColorStop(0.55, '#6B4E6E');
+        sky.addColorStop(1, '#E58D6B');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.65);
+
+        ctx.fillStyle = '#1B2436';
+        ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+        ctx.strokeStyle = '#12151C';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, h * 0.58); ctx.lineTo(w, h * 0.54); ctx.stroke();
+        ctx.fillStyle = '#12151C';
+        ctx.fillRect(w * 0.28, h * 0.24, 7, h * 0.41);
+        ctx.fillRect(w * 0.72, h * 0.28, 7, h * 0.37);
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.46);
+        ctx.quadraticCurveTo(w * 0.14, h * 0.55, w * 0.28, h * 0.25);
+        ctx.quadraticCurveTo(w * 0.50, h * 0.56, w * 0.72, h * 0.29);
+        ctx.quadraticCurveTo(w * 0.86, h * 0.52, w, h * 0.44);
+        ctx.stroke();
+
+        for (let l = 12; l < w; l += 24) {
+          ctx.fillStyle = 'rgba(255, 225, 150, 0.85)';
+          ctx.fillRect(l, h * 0.56 - (l / w) * 10, 3, 2);
+          ctx.fillStyle = 'rgba(255, 210, 140, 0.22)';
+          ctx.fillRect(l, h * 0.68, 2, 38);
+        }
+      }, { leakColor: 'rgba(235, 120, 90, 0.14)' });
+
+      // 8. Golden Meadow & Utility Wires at Sunset
+      drawTile('stamp-p8', (ctx, w, h) => {
+        const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        sky.addColorStop(0, '#4E6B8A');
+        sky.addColorStop(0.55, '#D49A7A');
+        sky.addColorStop(1, '#F7D08A');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h * 0.72);
+
+        ctx.fillStyle = '#262322';
+        ctx.fillRect(w * 0.76, h * 0.14, 6, h * 0.65);
+        ctx.fillRect(w * 0.71, h * 0.20, 36, 3);
+        ctx.strokeStyle = 'rgba(35, 32, 30, 0.65)';
+        ctx.lineWidth = 1.2;
+        [0.20, 0.25].forEach(wy => {
+          ctx.beginPath();
+          ctx.moveTo(0, h * (wy + 0.08));
+          ctx.quadraticCurveTo(w * 0.4, h * (wy + 0.14), w * 0.76, h * wy);
+          ctx.lineTo(w, h * (wy - 0.03));
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#2B301D';
+        ctx.fillRect(0, h * 0.70, w, h * 0.30);
+        for (let g = 0; g < 110; g++) {
+          const gx = (g * 19) % w;
+          const gh = 26 + (g % 5) * 11;
+          ctx.strokeStyle = g % 3 === 0 ? '#E3B261' : '#4C5730';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(gx, h * 0.76);
+          ctx.quadraticCurveTo(gx + 6, h * 0.76 - gh * 0.6, gx + 12, h * 0.76 - gh);
+          ctx.stroke();
+        }
+      }, { leakColor: 'rgba(255, 190, 105, 0.18)' });
+
+      // 9. Warm Café Window at Blue Hour
+      drawTile('stamp-p9', (ctx, w, h) => {
+        ctx.fillStyle = '#1B2434';
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.5, h * 0.46, 15, w * 0.5, h * 0.46, 150);
+        glow.addColorStop(0, '#FFE4A3');
+        glow.addColorStop(0.55, '#D9863B');
+        glow.addColorStop(1, '#262936');
+        ctx.fillStyle = glow;
+        ctx.fillRect(w * 0.16, h * 0.16, w * 0.68, h * 0.56);
+
+        ctx.fillStyle = '#261C16';
+        ctx.beginPath(); ctx.arc(w * 0.38, h * 0.44, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(w * 0.34, h * 0.50, 22, 34);
+        ctx.beginPath(); ctx.arc(w * 0.60, h * 0.46, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(w * 0.56, h * 0.52, 22, 32);
+
+        ctx.fillStyle = '#181A20';
+        ctx.fillRect(w * 0.49, h * 0.16, 5, h * 0.56);
+        ctx.fillRect(w * 0.16, h * 0.43, w * 0.68, 4);
+
+        ctx.fillStyle = 'rgba(235, 150, 75, 0.24)';
+        ctx.fillRect(w * 0.18, h * 0.75, w * 0.64, h * 0.22);
+      }, { leakColor: 'rgba(255, 155, 75, 0.15)' });
+
+      // 10. Monochrome: Afternoon Leaf Shadows on Textured Wall
+      drawTile('stamp-p10', (ctx, w, h) => {
+        const wall = ctx.createLinearGradient(0, 0, w, h);
+        wall.addColorStop(0, '#E6E4DF');
+        wall.addColorStop(1, '#B8B5AE');
+        ctx.fillStyle = wall;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(55, 55, 58, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.45); ctx.lineTo(w, h * 0.85); ctx.lineTo(w, h); ctx.lineTo(0, h);
+        ctx.fill();
+
+        ctx.save();
+        ctx.filter = 'blur(3px)';
+        ctx.strokeStyle = 'rgba(40, 40, 42, 0.52)';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(w * 0.1, 0); ctx.quadraticCurveTo(w * 0.45, h * 0.35, w * 0.78, h * 0.62); ctx.stroke();
+        for (let l = 0; l < 14; l++) {
+          ctx.fillStyle = 'rgba(38, 38, 40, 0.48)';
+          ctx.beginPath();
+          ctx.ellipse(w * (0.2 + l * 0.045), h * (0.12 + (l % 4) * 0.12), 18, 7, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }, { mono: true });
+
+      // 11. Stray Cat in a Sunlit Stone Alleyway
+      drawTile('stamp-p11', (ctx, w, h) => {
+        ctx.fillStyle = '#4B4640';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#D9B382';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.35, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.lineTo(w * 0.15, h);
+        ctx.fill();
+
+        ctx.fillStyle = '#8C7B6B';
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+        ctx.fillStyle = '#6B5D50';
+        ctx.fillRect(0, h * 0.84, w, h * 0.16);
+
+        ctx.fillStyle = '#A65438';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.16, h * 0.54); ctx.lineTo(w * 0.28, h * 0.54);
+        ctx.lineTo(w * 0.26, h * 0.72); ctx.lineTo(w * 0.18, h * 0.72);
+        ctx.fill();
+        ctx.fillStyle = '#3B522D';
+        ctx.beginPath(); ctx.arc(w * 0.22, h * 0.49, 18, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#2B2623';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.58, h * 0.63, 14, 22, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(w * 0.57, h * 0.48, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.53, h * 0.43); ctx.lineTo(w * 0.54, h * 0.36); ctx.lineTo(w * 0.57, h * 0.41);
+        ctx.moveTo(w * 0.58, h * 0.41); ctx.lineTo(w * 0.61, h * 0.36); ctx.lineTo(w * 0.62, h * 0.43);
+        ctx.fill();
+        ctx.strokeStyle = '#2B2623';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.61, h * 0.70);
+        ctx.quadraticCurveTo(w * 0.71, h * 0.72, w * 0.69, h * 0.58);
+        ctx.stroke();
+      }, { leakColor: 'rgba(255, 185, 105, 0.16)' });
+
+      // 12. Monochrome: Misty Night Park Bench Under Streetlamp
+      drawTile('stamp-p12', (ctx, w, h) => {
+        ctx.fillStyle = '#141619';
+        ctx.fillRect(0, 0, w, h);
+
+        const halo = ctx.createRadialGradient(w * 0.34, h * 0.28, 4, w * 0.34, h * 0.28, 130);
+        halo.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        halo.addColorStop(0.25, 'rgba(210, 214, 220, 0.45)');
+        halo.addColorStop(1, 'rgba(20, 22, 25, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#0D0E10';
+        ctx.fillRect(w * 0.335, h * 0.28, 4, h * 0.54);
+
+        ctx.fillStyle = '#22252A';
+        ctx.fillRect(0, h * 0.78, w, h * 0.22);
+        ctx.fillStyle = '#0F1012';
+        ctx.fillRect(w * 0.46, h * 0.64, 68, 4);
+        ctx.fillRect(w * 0.46, h * 0.70, 68, 4);
+        ctx.fillRect(w * 0.50, h * 0.64, 3, 18);
+        ctx.fillRect(w * 0.62, h * 0.64, 3, 18);
+      }, { mono: true });
+    }
+
+    /* ============================================================
+       UPDATE & RENDER LIVING 360° SUNSET-NIGHT-SUNRISE PARK FRAME
+       ============================================================ */
+    let lastHudUpdate = 0;
+
+    function updateDynamicParkWorld(nowMs) {
+      const tSec = nowMs * 0.001;
+      cyclePhase = (cyclePhase + CYCLE_SPEED) % 1.0;
+      const atm = getAtmospherePalette(cyclePhase);
+
+      if (nowMs - lastHudUpdate > 250) {
+        lastHudUpdate = nowMs;
+        const lbl = document.getElementById('time-cycle-label');
+        const dot = document.getElementById('time-cycle-dot');
+        if (lbl) lbl.textContent = atm.label;
+        if (dot) dot.style.background = atm.dot;
+      }
+
+      const ctx = panoSourceCtx;
+      const W = PANO_W;
+      const H = PANO_H;
+      const horizonY = H * 0.52;
+      const sunX = W * 0.5;
+      const sunY = H * atm.sunY;
+
+      // 1. Dynamic Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+      skyGrad.addColorStop(0.0, atm.skyTop);
+      skyGrad.addColorStop(0.56, atm.skyMid);
+      skyGrad.addColorStop(1.0, atm.skyLow);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, horizonY + 8);
+
+      // 2. Twinkling Stars & Moon at Night
+      if (atm.nightAlpha > 0.08) {
+        stars.forEach(st => {
+          const twinkle = 0.45 + 0.55 * Math.sin(tSec * 2.4 + st.twinkleOffset);
+          ctx.fillStyle = `rgba(255, 250, 235, ${atm.nightAlpha * twinkle * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const moonX = W * 0.5 + Math.sin(cyclePhase * Math.PI * 2) * 260;
+        const moonY = 175 - atm.nightAlpha * 45;
+        const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 95);
+        moonGlow.addColorStop(0, `rgba(245, 248, 255, ${atm.nightAlpha * 0.92})`);
+        moonGlow.addColorStop(0.35, `rgba(180, 205, 255, ${atm.nightAlpha * 0.28})`);
+        moonGlow.addColorStop(1, 'rgba(180, 205, 255, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, 95, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Setting / Rising Sun Glow
+      const dayVisibility = Math.max(0, 1 - atm.nightAlpha * 1.15);
+      if (dayVisibility > 0.02) {
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 340);
+        sunHalo.addColorStop(0.0, `rgba(255, 252, 230, ${dayVisibility})`);
+        sunHalo.addColorStop(0.18, `rgba(255, 215, 130, ${dayVisibility * 0.78})`);
+        sunHalo.addColorStop(0.55, `rgba(242, 138, 68, ${dayVisibility * 0.28})`);
+        sunHalo.addColorStop(1.0, 'rgba(242, 138, 68, 0)');
+        ctx.fillStyle = sunHalo;
+        ctx.fillRect(0, 0, W, horizonY + 80);
+      }
+
+      // 4. Drifting Clouds
+      for (let i = 0; i < 22; i++) {
+        const cx = ((i * 230 + tSec * (6 + (i % 4) * 2)) % (W + 300)) - 150;
+        const cy = 140 + ((i * 67) % (horizonY - 210));
+        const cw = 150 + (i % 4) * 55;
+        ctx.fillStyle = `rgba(255, 210, 175, ${0.14 * (1 - atm.nightAlpha * 0.7)})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cw, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Shimmering Park Lake
+      const lakeBottomY = horizonY + 235;
+      const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, lakeBottomY);
+      lakeGrad.addColorStop(0.0, atm.lakeTop);
+      lakeGrad.addColorStop(1.0, atm.lakeBot);
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, horizonY, W, lakeBottomY - horizonY);
+
+      const reflAlpha = dayVisibility > 0.1 ? dayVisibility * 0.55 : atm.nightAlpha * 0.35;
+      ctx.fillStyle = dayVisibility > 0.1
+        ? `rgba(255, 232, 165, ${reflAlpha})`
+        : `rgba(195, 215, 255, ${reflAlpha})`;
+      for (let r = 0; r < 68; r++) {
+        const ry = horizonY + 4 + r * 3.3;
+        const spread = 20 + r * 1.35 + Math.sin(tSec * 2.5 + r * 0.5) * 8;
+        const swayX = Math.sin(tSec * 1.8 + r * 0.35) * 14;
+        ctx.fillRect(sunX - spread / 2 + swayX, ry, spread, 1.6);
+      }
+
+      // 6. Distant Tree-Lined Far Shore
+      ctx.fillStyle = lerpColor('#262E28', '#0D121A', atm.nightAlpha);
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY);
+      for (let x = 0; x <= W; x += 40) {
+        const hillH = 22 + Math.sin((x / W) * Math.PI * 6) * 13 + Math.cos((x / W) * Math.PI * 14) * 7;
+        ctx.lineTo(x, horizonY - hillH);
+      }
+      ctx.lineTo(W, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 7. Lakeside Stone Promenade & Grass Meadow
+      const promenadeY = lakeBottomY;
+      const promenadeH = 98;
+      ctx.fillStyle = lerpColor('#635A53', '#23262E', atm.nightAlpha);
+      ctx.fillRect(0, promenadeY, W, promenadeH);
+
+      ctx.fillStyle = lerpColor('#2A2623', '#101216', atm.nightAlpha);
+      ctx.fillRect(0, promenadeY - 14, W, 2.5);
+      for (let px = 0; px < W; px += 42) {
+        ctx.fillRect(px, promenadeY - 17, 2.5, 19);
+      }
+
+      const grassGrad = ctx.createLinearGradient(0, promenadeY + promenadeH, 0, H);
+      grassGrad.addColorStop(0, lerpColor('#425229', '#141D14', atm.nightAlpha));
+      grassGrad.addColorStop(1, lerpColor('#1E2712', '#0A0F0B', atm.nightAlpha));
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, promenadeY + promenadeH, W, H - (promenadeY + promenadeH));
+
+      // 8. Wind-Swaying Park Trees & Drifting Leaves
+      const windAngle = Math.sin(tSec * 1.35) * 0.055 + Math.sin(tSec * 2.9) * 0.02;
+      const treeClusters = [110, 290, 510, 780, 1020, 1420, 1690, 1950, 2180, 2320];
+
+      treeClusters.forEach((tx, idx) => {
+        const trunkH = 148 + (idx % 3) * 42;
+        const baseY = promenadeY + 20 + (idx % 2) * 28;
+        const localSway = Math.sin(tSec * 1.5 + idx * 0.8) * 11 + windAngle * 110;
+
+        ctx.fillStyle = lerpColor('#241E1B', '#0E1013', atm.nightAlpha);
+        ctx.beginPath();
+        ctx.moveTo(tx - 6, baseY);
+        ctx.lineTo(tx + 6, baseY);
+        ctx.lineTo(tx + 3 + localSway * 0.35, baseY - trunkH);
+        ctx.lineTo(tx - 3 + localSway * 0.35, baseY - trunkH);
+        ctx.closePath();
+        ctx.fill();
+
+        const canopyRadius = 66 + (idx % 3) * 20;
+        for (let b = 0; b < 6; b++) {
+          const leafJitterX = Math.sin(tSec * 2.6 + b + idx) * 4.5 + localSway;
+          const leafJitterY = Math.cos(tSec * 2.1 + b) * 2.5;
+          const bx = tx + Math.cos(b * 1.15) * (canopyRadius * 0.55) + leafJitterX;
+          const by = baseY - trunkH + Math.sin(b * 1.3) * (canopyRadius * 0.42) + leafJitterY;
+
+          ctx.fillStyle = lerpColor(b % 2 === 0 ? '#1F2B17' : '#2E3D21', '#0D1512', atm.nightAlpha);
+          ctx.beginPath();
+          ctx.arc(bx, by, canopyRadius * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (dayVisibility > 0.15) {
+            const sunDir = tx < sunX ? 9 : -9;
+            ctx.fillStyle = `rgba(240, 160, 72, ${dayVisibility * 0.24})`;
+            ctx.beginPath();
+            ctx.arc(bx + sunDir, by - 3, canopyRadius * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      driftingLeaves.forEach(lf => {
+        lf.x = (lf.x + lf.vx + Math.sin(tSec * 2 + lf.phase) * 0.4 + W) % W;
+        lf.y += Math.sin(tSec * 1.8 + lf.phase) * 0.35;
+        ctx.save();
+        ctx.translate(lf.x, lf.y);
+        ctx.rotate(tSec * 2.5 + lf.phase);
+        ctx.fillStyle = lf.color;
+        ctx.globalAlpha = 0.78 * (1 - atm.nightAlpha * 0.55);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, lf.size, lf.size * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 9. Vintage Park Lampposts & Fireflies
+      const lampIntensity = 0.28 + atm.nightAlpha * 0.72;
+      for (let lx = 190; lx < W; lx += 380) {
+        const lampBaseY = promenadeY + 14;
+        ctx.fillStyle = '#18181A';
+        ctx.fillRect(lx - 2, lampBaseY - 96, 4, 96);
+
+        const glow = ctx.createRadialGradient(lx, lampBaseY - 100, 2, lx, lampBaseY - 100, 44);
+        glow.addColorStop(0, `rgba(255, 244, 195, ${lampIntensity})`);
+        glow.addColorStop(0.38, `rgba(255, 192, 95, ${lampIntensity * 0.5})`);
+        glow.addColorStop(1, 'rgba(255, 192, 95, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(lx, lampBaseY - 100, 44, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (atm.nightAlpha > 0.35) {
+        fireflies.forEach(ff => {
+          const pulse = 0.3 + 0.7 * Math.sin(tSec * 3.2 + ff.phase);
+          const fx = ff.x + Math.sin(tSec * 0.9 + ff.phase) * 14;
+          const fy = ff.y + Math.cos(tSec * 1.1 + ff.phase) * 8;
+          ctx.fillStyle = `rgba(215, 255, 120, ${atm.nightAlpha * pulse * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // 10. Animated People, Couples & Dog Walkers
+      dynamicActors.forEach((actor, idx) => {
+        if (actor.speed > 0) {
+          actor.x = (actor.x + actor.speed * actor.dir + W) % W;
+        }
+        const actorY = promenadeY + (actor.type === 'benchPair' ? 54 : 38 + (idx % 3) * 7);
+        drawAnimatedParkActor(ctx, actor, actorY, tSec, sunX, atm.nightAlpha);
+      });
+
+      // 11. Small Animals Roaming Naturally on the Grassland Meadow (Camera-Reachable Range)
+      const grassTopY = promenadeY + promenadeH;
+      const grassMaxY = H * 0.78; // Keeps animals well above the bottom HUD bar so the camera viewfinder can always reach them
+      grasslandAnimals.forEach((animal) => {
+        animal.x = (animal.x + animal.speed * animal.dir + W) % W;
+        const animalY = Math.min(grassMaxY, grassTopY + animal.yOffset);
+        drawGrasslandAnimal(ctx, animal, animalY, tSec, atm.nightAlpha);
+      });
+
+      // 12. Fixed Grassland Burrows & Periodic Visiting Animal (walks to camera view, stays 5s, walks back every ~1 min)
+      fixedAnimalHomes.forEach((home) => {
+        const hy = Math.min(grassMaxY, grassTopY + home.yOffset);
+        ctx.fillStyle = lerpColor('#2D381C', '#0C120B', atm.nightAlpha);
+        ctx.beginPath();
+        ctx.ellipse(home.x, hy + 5, 18, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = lerpColor('#4D632B', '#182414', atm.nightAlpha);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(home.x - 14, hy + 4); ctx.lineTo(home.x - 17, hy - 5);
+        ctx.moveTo(home.x - 8, hy + 6);  ctx.lineTo(home.x - 10, hy - 4);
+        ctx.moveTo(home.x + 10, hy + 5); ctx.lineTo(home.x + 13, hy - 5);
+        ctx.moveTo(home.x + 15, hy + 4); ctx.lineTo(home.x + 18, hy - 3);
+        ctx.stroke();
+      });
+
+      updateAndDrawVisitingAnimal(ctx, nowMs, tSec, grassTopY, grassMaxY, W, atm.nightAlpha);
+    }
+
+    function drawAnimatedParkActor(ctx, actor, y, tSec, sunX, nightAlpha) {
+      ctx.save();
+      ctx.translate(actor.x, y);
+      ctx.scale(actor.scale, actor.scale);
+
+      const stride = actor.speed > 0 ? Math.sin(tSec * 5.2 + actor.x * 0.05) * 6 : 0;
+      const bob = actor.speed > 0 ? Math.abs(Math.cos(tSec * 5.2 + actor.x * 0.05)) * 1.8 : 0;
+
+      ctx.fillStyle = 'rgba(10, 12, 15, 0.36)';
+      ctx.beginPath();
+      ctx.ellipse(0, 3, 20, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const drawPerson = (ox, oy, hScale, coat, phaseShift = 0) => {
+        const s = actor.speed > 0 ? Math.sin(tSec * 5.2 + phaseShift) * 6 : 0;
+        ctx.strokeStyle = lerpColor('#1E1E22', '#0E1014', nightAlpha);
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy - 22 * hScale - bob);
+        ctx.lineTo(ox - s, oy);
+        ctx.moveTo(ox, oy - 22 * hScale - bob);
+        ctx.lineTo(ox + s, oy);
+        ctx.stroke();
+
+        ctx.fillStyle = lerpColor(coat, '#171C24', nightAlpha * 0.75);
+        ctx.beginPath();
+        ctx.roundRect(ox - 5.5, oy - 44 * hScale - bob, 11, 24 * hScale, 4);
+        ctx.fill();
+
+        if (nightAlpha < 0.5) {
+          ctx.fillStyle = `rgba(255, 205, 130, ${(1 - nightAlpha * 2) * 0.42})`;
+          ctx.fillRect(actor.x + ox < sunX ? ox + 3.5 : ox - 5.5, oy - 43 * hScale - bob, 2, 22 * hScale);
+        }
+
+        ctx.fillStyle = lerpColor('#231F20', '#111318', nightAlpha * 0.7);
+        ctx.beginPath();
+        ctx.arc(ox, oy - 50 * hScale - bob, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      if (actor.type === 'couple') {
+        drawPerson(-7, 0, 1.0, actor.coat, 0);
+        drawPerson(7, 0, 0.93, actor.coat2, 1.2);
+      } else if (actor.type === 'walker') {
+        drawPerson(0, 0, 1.0, actor.coat, 0.5);
+      } else if (actor.type === 'dogWalker') {
+        drawPerson(-6, 0, 1.0, actor.coat, 0);
+        const dogX = 16 * actor.dir;
+        const dogBob = Math.abs(Math.sin(tSec * 8.5)) * 2.2;
+        const tailWag = Math.sin(tSec * 14) * 4;
+        ctx.strokeStyle = 'rgba(220, 210, 195, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-2, -24 - bob);
+        ctx.quadraticCurveTo(6 * actor.dir, -12, dogX, -11 - dogBob);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(dogX, -dogBob);
+        ctx.scale(actor.dir, 1);
+        ctx.fillStyle = lerpColor(actor.dogColor, '#2A2F3A', nightAlpha * 0.7);
+        ctx.fillRect(-7, -11, 14, 7);
+        ctx.fillRect(5, -15, 6, 6);
+        ctx.strokeStyle = lerpColor(actor.dogColor, '#2A2F3A', nightAlpha * 0.7);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-7, -10);
+        ctx.lineTo(-12, -15 + tailWag * 0.4);
+        ctx.stroke();
+        ctx.fillRect(-6, -4, 2, 4 + stride * 0.25);
+        ctx.fillRect(4, -4, 2, 4 - stride * 0.25);
+        ctx.restore();
+      } else if (actor.type === 'benchPair') {
+        ctx.fillStyle = lerpColor('#4A3525', '#1B1715', nightAlpha * 0.7);
+        ctx.fillRect(-22, -16, 44, 3.5);
+        ctx.fillRect(-22, -25, 44, 3.5);
+        ctx.fillRect(-18, -16, 2.5, 16);
+        ctx.fillRect(15, -16, 2.5, 16);
+        drawPerson(-8, -5, 0.82, actor.coat);
+        drawPerson(8, -5, 0.78, actor.coat2);
+      }
+
+      ctx.restore();
+    }
+
+    /* ============================================================
+       GRASSLAND SMALL ANIMALS (ON THE MEADOW, REACHABLE BY CAMERA)
+       ============================================================ */
+    function drawGrasslandAnimal(ctx, animal, y, tSec, nightAlpha) {
+      const hop = Math.abs(Math.sin(tSec * 6.5 + animal.phase)) * 3.2;
+      const tailWag = Math.sin(tSec * 12 + animal.phase) * 0.35;
+
+      ctx.save();
+      ctx.translate(animal.x, y - hop);
+      ctx.scale(animal.dir * animal.scale, animal.scale);
+
+      // Ground contact shadow on the grass
+      ctx.fillStyle = 'rgba(10, 14, 10, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(0, 6 + hop, 15, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle grass blades around paws
+      ctx.strokeStyle = lerpColor('#3E5424', '#121A10', nightAlpha);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-10, 6 + hop); ctx.lineTo(-12, 1 + hop);
+      ctx.moveTo(6, 7 + hop);   ctx.lineTo(8, 2 + hop);
+      ctx.stroke();
+
+      if (animal.species === 'puppy') {
+        const coat = lerpColor('#D98E42', '#3A2B1D', nightAlpha * 0.72);
+        const ear = lerpColor('#A85E24', '#261B12', nightAlpha * 0.72);
+        const legSwing = Math.sin(tSec * 7 + animal.phase) * 3;
+        ctx.fillStyle = coat;
+        ctx.fillRect(-9 + legSwing, -2, 3.2, 8);
+        ctx.fillRect(6 - legSwing, -2, 3.2, 8);
+        ctx.beginPath();
+        ctx.ellipse(0, -5, 12, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = coat;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-11, -7);
+        ctx.lineTo(-16, -13 + tailWag * 6);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(11, -11, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = ear;
+        ctx.beginPath();
+        ctx.ellipse(9, -9, 2.8, 5, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#141210';
+        ctx.beginPath();
+        ctx.arc(13.5, -12, 1.3, 0, Math.PI * 2);
+        ctx.arc(17.2, -10.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (animal.species === 'cat') {
+        const fur = lerpColor('#544F4A', '#1B1D22', nightAlpha * 0.72);
+        const legSwing = Math.sin(tSec * 6.2 + animal.phase) * 2.8;
+        ctx.fillStyle = fur;
+        ctx.fillRect(-8 + legSwing, -2, 2.8, 8);
+        ctx.fillRect(6 - legSwing, -2, 2.8, 8);
+        ctx.beginPath();
+        ctx.ellipse(0, -5, 11.5, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = fur;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-10, -7);
+        ctx.quadraticCurveTo(-16, -16, -12 + tailWag * 5, -21);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(10.5, -11, 5.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(7, -15); ctx.lineTo(8.5, -20); ctx.lineTo(11, -16);
+        ctx.moveTo(11, -16); ctx.lineTo(13, -20); ctx.lineTo(14.5, -15);
+        ctx.fill();
+        ctx.fillStyle = '#B8E04A';
+        ctx.beginPath();
+        ctx.arc(13, -11.5, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const fur = lerpColor('#A85B2E', '#2D1C14', nightAlpha * 0.72);
+        ctx.fillStyle = lerpColor('#8C4720', '#24160F', nightAlpha * 0.72);
+        ctx.beginPath();
+        ctx.ellipse(-9, -11 + tailWag * 3, 6.5, 11, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 7.5, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(7, -9, 4.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(5.5, -14, 1.5, 3, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(9, -9.5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* ============================================================
+       PERIODIC LENS-VISITING ANIMAL (WALKS TOWARD LENS -> STAYS 5S -> WALKS BACK)
+       ============================================================ */
+    function drawFrontFacingLensAnimal(ctx, species, x, y, scale, tSec, isStaying, nightAlpha) {
+      const hop = isStaying ? 0 : Math.abs(Math.sin(tSec * 7.5)) * 4.5;
+      const headTilt = isStaying ? Math.sin(tSec * 2.4) * 0.14 : Math.sin(tSec * 5.0) * 0.05;
+      const earWiggle = Math.sin(tSec * 4.2) * 0.08;
+      const tailWag = Math.sin(tSec * 11) * 8;
+
+      ctx.save();
+      ctx.translate(x, y - hop);
+      ctx.scale(scale, scale);
+
+      // Ground shadow under paws
+      ctx.fillStyle = 'rgba(8, 12, 8, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(0, 14 + hop, 16, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (species === 'puppy') {
+        const coat = lerpColor('#D98E42', '#3A2B1D', nightAlpha * 0.72);
+        const chest = lerpColor('#F3C78B', '#4E3D2B', nightAlpha * 0.72);
+        const ear = lerpColor('#9C521C', '#241810', nightAlpha * 0.72);
+
+        // Wagging tail behind body
+        ctx.strokeStyle = coat;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 2);
+        ctx.quadraticCurveTo(tailWag * 0.6, -12, tailWag, -20);
+        ctx.stroke();
+
+        // Front-facing sitting/trotting torso
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 11.5, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm cream chest patch
+        ctx.fillStyle = chest;
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 6.2, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front paws stepping toward the lens
+        const pawShift = isStaying ? 0 : Math.sin(tSec * 7.5) * 2.5;
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.ellipse(-6.5, 12 + pawShift, 3.6, 4.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(6.5, 12 - pawShift, 3.6, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Curious tilted head facing the lens
+        ctx.save();
+        ctx.translate(0, -13);
+        ctx.rotate(headTilt);
+
+        // Floppy ears on left and right
+        ctx.fillStyle = ear;
+        ctx.beginPath();
+        ctx.ellipse(-10.5, 1, 3.8, 7.5, 0.25 + earWiggle, 0, Math.PI * 2);
+        ctx.ellipse(10.5, 1, 3.8, 7.5, -0.25 - earWiggle, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Round head
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.arc(0, -1, 10.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Muzzle
+        ctx.fillStyle = chest;
+        ctx.beginPath();
+        ctx.ellipse(0, 2.5, 5.4, 4.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Expressive eyes looking straight into the camera lens
+        ctx.fillStyle = '#14110F';
+        ctx.beginPath();
+        ctx.arc(-4.2, -2.5, 1.9, 0, Math.PI * 2);
+        ctx.arc(4.2, -2.5, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.beginPath();
+        ctx.arc(-4.7, -3.1, 0.7, 0, Math.PI * 2);
+        ctx.arc(3.7, -3.1, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wet nose
+        ctx.fillStyle = '#1A1512';
+        ctx.beginPath();
+        ctx.ellipse(0, 1.2, 2.4, 1.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+      } else if (species === 'cat') {
+        const fur = lerpColor('#544F4A', '#1B1D22', nightAlpha * 0.72);
+        const bib = lerpColor('#CFCBC4', '#383B42', nightAlpha * 0.72);
+
+        // Curled upright tail behind
+        ctx.strokeStyle = fur;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(4, 6);
+        ctx.quadraticCurveTo(16, -4, 12 + tailWag * 0.4, -22);
+        ctx.stroke();
+
+        // Front-facing body
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 10.5, 12.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = bib;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 5, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Front paws
+        const pawShift = isStaying ? 0 : Math.sin(tSec * 7.0) * 2.2;
+        ctx.fillStyle = bib;
+        ctx.beginPath();
+        ctx.ellipse(-5.5, 12 + pawShift, 3.2, 3.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(5.5, 12 - pawShift, 3.2, 3.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Head facing lens
+        ctx.save();
+        ctx.translate(0, -13);
+        ctx.rotate(headTilt);
+
+        // Pointed cat ears
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.moveTo(-9, -4); ctx.lineTo(-8, -14); ctx.lineTo(-2, -8);
+        ctx.moveTo(9, -4);  ctx.lineTo(8, -14);  ctx.lineTo(2, -8);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, -1, 9.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Green-gold eyes staring at the lens
+        ctx.fillStyle = '#B8E04A';
+        ctx.beginPath();
+        ctx.ellipse(-4, -2, 2.2, 1.7, 0, 0, Math.PI * 2);
+        ctx.ellipse(4, -2, 2.2, 1.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.ellipse(-4, -2, 0.8, 1.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(4, -2, 0.8, 1.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pink nose & whiskers
+        ctx.fillStyle = '#D98A8C';
+        ctx.beginPath();
+        ctx.moveTo(-1.6, 1); ctx.lineTo(1.6, 1); ctx.lineTo(0, 2.6);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(235, 235, 235, 0.65)';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-6, 1.5); ctx.lineTo(-14, 0.5);
+        ctx.moveTo(-6, 3);   ctx.lineTo(-14, 3.5);
+        ctx.moveTo(6, 1.5);  ctx.lineTo(14, 0.5);
+        ctx.moveTo(6, 3);    ctx.lineTo(14, 3.5);
+        ctx.stroke();
+        ctx.restore();
+
+      } else {
+        // Curious squirrel facing the camera lens
+        const fur = lerpColor('#A85B2E', '#2D1C14', nightAlpha * 0.72);
+        const belly = lerpColor('#E3B88C', '#4A3628', nightAlpha * 0.72);
+
+        // Fluffy tail behind head
+        ctx.fillStyle = lerpColor('#8C4720', '#24160F', nightAlpha * 0.72);
+        ctx.beginPath();
+        ctx.ellipse(tailWag * 0.35, -14, 11, 14, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.ellipse(0, 3, 9, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = belly;
+        ctx.beginPath();
+        ctx.ellipse(0, 3.5, 5, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(0, -10);
+        ctx.rotate(headTilt);
+        ctx.fillStyle = fur;
+        ctx.beginPath();
+        ctx.ellipse(-6, -7, 2.2, 4.2, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(6, -7, 2.2, 4.2, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -1, 7.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#111';
+        ctx.beginPath();
+        ctx.arc(-3.5, -2, 1.7, 0, Math.PI * 2);
+        ctx.arc(3.5, -2, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFF';
+        ctx.beginPath();
+        ctx.arc(-4, -2.5, 0.6, 0, Math.PI * 2);
+        ctx.arc(3, -2.5, 0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function updateAndDrawVisitingAnimal(ctx, nowMs, tSec, grassTopY, grassMaxY, W, nightAlpha) {
+      const v = visitingCameraAnimal;
+      if (v.nextSpawnMs === null) {
+        scheduleNextAnimalVisit(nowMs);
+      }
+
+      // Dynamically compute where the camera lens is currently pointing in the 360° world
+      const camCenterWorldX = ((lon / 360) * W + W) % W;
+      const cw = panoCanvas.width || 1000;
+      const ch = panoCanvas.height || 700;
+      const fovW = W * 0.34;
+      const fovH = PANO_H * 0.64;
+      const screenCenterX = cw * 0.5;
+      const camOffsetRatio = Math.max(-0.36, Math.min(0.36, (camX - screenCenterX) / cw));
+      const lensWorldX = (camCenterWorldX + camOffsetRatio * fovW + W) % W;
+
+      // Vertical world coordinate aligned with the camera viewfinder (clamped comfortably above the bottom HUD)
+      const viewCenterY = ((90 - lat) / 180) * PANO_H;
+      const viewTopY = Math.max(0, Math.min(PANO_H - fovH, viewCenterY - fovH / 2));
+      const camRatioY = Math.max(0.22, Math.min(0.74, camY / ch));
+      const lensWorldY = Math.max(grassTopY - 12, Math.min(grassMaxY, viewTopY + camRatioY * fovH));
+
+      if (v.state === 'idle') {
+        if (nowMs >= v.nextSpawnMs) {
+          // Choose the fixed burrow closest to the current camera view
+          let chosenHome = fixedAnimalHomes[0];
+          let bestDist = Infinity;
+          fixedAnimalHomes.forEach((h) => {
+            const d = Math.abs(shortestWrappedDelta(h.x, lensWorldX, W));
+            if (d < bestDist) {
+              bestDist = d;
+              chosenHome = h;
+            }
+          });
+
+          v.homeX = chosenHome.x;
+          v.homeYOffset = chosenHome.yOffset;
+          v.species = chosenHome.species;
+          v.scale = chosenHome.scale;
+          v.currentX = chosenHome.x;
+          v.currentYOffset = chosenHome.yOffset;
+          v.proximity = 0;
+          v.state = 'walking_to';
+          v.stateStartMs = nowMs;
+        }
+        return;
+      }
+
+      const startY = Math.min(grassMaxY, grassTopY + v.homeYOffset);
+
+      if (v.state === 'walking_to') {
+        // Walk forward toward the camera lens (moving horizontally toward lensWorldX & scaling up as it approaches)
+        const dx = shortestWrappedDelta(v.currentX, lensWorldX, W);
+        v.currentX = (v.currentX + dx * 0.035 + W) % W;
+        v.proximity = Math.min(1, v.proximity + 0.0085); // ~2 seconds to walk right up to the lens
+
+        if (v.proximity >= 1 && Math.abs(dx) < 14) {
+          v.proximity = 1;
+          v.state = 'staying';
+          v.stateStartMs = nowMs;
+        }
+      } else if (v.state === 'staying') {
+        // Gently track the camera lens if the user moves slightly while it stays up close for 5 seconds
+        const dx = shortestWrappedDelta(v.currentX, lensWorldX, W);
+        v.currentX = (v.currentX + dx * 0.06 + W) % W;
+
+        if (nowMs - v.stateStartMs >= 5000) {
+          v.state = 'walking_back';
+          v.stateStartMs = nowMs;
+        }
+      } else if (v.state === 'walking_back') {
+        // Turn around and walk back to its fixed grassland burrow
+        const dx = shortestWrappedDelta(v.currentX, v.homeX, W);
+        v.currentX = (v.currentX + dx * 0.032 + W) % W;
+        v.proximity = Math.max(0, v.proximity - 0.008);
+
+        if (v.proximity <= 0 && Math.abs(dx) < 8) {
+          v.currentX = v.homeX;
+          v.proximity = 0;
+          v.state = 'idle';
+          scheduleNextAnimalVisit(nowMs);
+          return;
+        }
+      }
+
+      // Perspective scaling: grows from 1.0x at the burrow up to 2.55x right in front of the camera lens
+      const currentY = startY + (lensWorldY - startY) * v.proximity;
+      const perspectiveScale = v.scale * (1.0 + v.proximity * 1.55);
+
+      if (v.state === 'walking_back') {
+        // Walking away back to its burrow in profile
+        const dx = shortestWrappedDelta(v.currentX, v.homeX, W);
+        v.dir = dx >= 0 ? 1 : -1;
+        drawGrasslandAnimal(
+          ctx,
+          { x: v.currentX, dir: v.dir, species: v.species, scale: perspectiveScale, phase: v.phase },
+          currentY,
+          tSec,
+          nightAlpha
+        );
+      } else {
+        // Approaching the lens or staying right in front of the lens (front-facing curious close-up)
+        drawFrontFacingLensAnimal(
+          ctx,
+          v.species,
+          v.currentX,
+          currentY,
+          perspectiveScale,
+          tSec,
+          v.state === 'staying',
+          nightAlpha
+        );
+      }
+    }
+
+    /* ============================================================
+       STAGE NAVIGATION & RIGHT TRAY SETUP
+       ============================================================ */
+    function goToStage(stageId, labelText) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById(stageId).classList.add('active');
+      document.getElementById('stage-indicator').textContent = labelText;
+    }
+
+    function enterCaptureStage() {
+      goToStage('stage-capture', '03 / LIVING 360° PARK');
+      buildRightKeyTray();
+      resizePanoCanvas();
+      if (visitingCameraAnimal.nextSpawnMs === null) {
+        scheduleNextAnimalVisit(performance.now());
+      }
+    }
+
+    function buildRightKeyTray() {
+      const grid = document.getElementById('tray-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < MAX_SHOTS; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'tray-pocket';
+        slot.id = `tray-slot-${i}`;
+        slot.innerHTML = `
+          <div class="pocket-tab">NO. ${String(i + 1).padStart(2, '0')}</div>
+          <div class="pocket-slot-body">
+            <div class="pocket-empty-dash"></div>
+          </div>
+        `;
+        grid.appendChild(slot);
+      }
+      refreshTrayUI();
+    }
+
+    function refreshTrayUI() {
+      for (let i = 0; i < MAX_SHOTS; i++) {
+        const slot = document.getElementById(`tray-slot-${i}`);
+        if (!slot) continue;
+        const photo = keptPhotos[i];
+        if (photo) {
+          slot.classList.add('filled');
+          slot.innerHTML = `
+            <div class="pocket-tab" style="color:#1C1C1C;font-weight:bold;">KEPT #${String(i + 1).padStart(2, '0')}</div>
+            <div class="pocket-slot-body">
+              <img src="${photo.dataUrl}" alt="Kept memory ${i + 1}" />
+            </div>
+          `;
+          slot.onclick = () => openLightbox(photo.dataUrl, `KEPT #${String(i + 1).padStart(2, '0')} · ${photo.imperfectionType}`);
+        } else {
+          slot.classList.remove('filled');
+          slot.onclick = null;
+          slot.innerHTML = `
+            <div class="pocket-tab">NO. ${String(i + 1).padStart(2, '0')}</div>
+            <div class="pocket-slot-body">
+              <div class="pocket-empty-dash"></div>
+            </div>
+          `;
+        }
+      }
+
+      document.getElementById('shot-counter-pill').textContent = `PHOTO ${String(shotsTaken).padStart(2, '0')} / ${MAX_SHOTS}`;
+      document.getElementById('kept-count-label').textContent = `${keptPhotos.length} / ${MAX_SHOTS} KEPT`;
+
+      const curateBtn = document.getElementById('btn-to-curate');
+      if (keptPhotos.length >= 3) {
+        curateBtn.disabled = false;
+        curateBtn.style.opacity = '1';
+      } else {
+        curateBtn.disabled = true;
+        curateBtn.style.opacity = '0.45';
+      }
+    }
+
+    /* ============================================================
+       MAIN ANIMATION & RENDERING LOOP
+       ============================================================ */
+    const panoCanvas = document.getElementById('pano-canvas');
+    const panoCtx = panoCanvas.getContext('2d');
+    const lcdCanvas = document.getElementById('lcd-live-canvas');
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const mouseCamEl = document.getElementById('mouse-camera');
+    const workspaceEl = document.getElementById('pano-workspace');
+
+    function resizePanoCanvas() {
+      if (!workspaceEl) return;
+      panoCanvas.width = workspaceEl.clientWidth;
+      panoCanvas.height = workspaceEl.clientHeight;
+    }
+
+    window.addEventListener('resize', resizePanoCanvas);
+
+    function getFilterCSS(filterKey) {
+      switch (filterKey) {
+        case 'warm': return 'sepia(0.34) saturate(1.38) brightness(1.04)';
+        case 'cool': return 'hue-rotate(185deg) saturate(0.85) brightness(1.02)';
+        case 'faded': return 'contrast(0.8) brightness(1.08) saturate(0.7)';
+        case 'mono': return 'grayscale(1) contrast(1.22)';
+        default: return 'none';
+      }
+    }
+
+    function setFilter(btn, filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('lcd-filter-tag').textContent = filterKey.toUpperCase().slice(0, 4);
+    }
+
+    function updateCameraCursorVisibility(targetEl) {
+      const captureActive = document.getElementById('stage-capture').classList.contains('active');
+      const modalOpen = document.getElementById('preview-modal').classList.contains('open') ||
+                        document.getElementById('exh-lightbox').classList.contains('open');
+
+      if (!captureActive || modalOpen) {
+        mouseCamEl.style.opacity = '0';
+        return;
+      }
+
+      const overUI = targetEl && (
+        targetEl.closest('#hud-bottom-bar') ||
+        targetEl.closest('#hud-top-bar') ||
+        targetEl.closest('.top-bar') ||
+        targetEl.closest('#right-key-tray')
+      );
+
+      const insideWorkspace = targetEl && targetEl.closest('#pano-workspace');
+
+      if (insideWorkspace && !overUI) {
+        isPointerInside360 = true;
+        workspaceEl.classList.remove('ui-hover-mode');
+        mouseCamEl.style.opacity = '1';
+      } else {
+        isPointerInside360 = false;
+        workspaceEl.classList.add('ui-hover-mode');
+        mouseCamEl.style.opacity = '0';
+      }
+    }
+
+    function renderLoop(nowMs = performance.now()) {
+      const captureStage = document.getElementById('stage-capture');
+      if (captureStage.classList.contains('active')) {
+        updateDynamicParkWorld(nowMs);
+
+        if (keysPressed['ArrowLeft'])  panVelocityX = -1.6;
+        if (keysPressed['ArrowRight']) panVelocityX =  1.6;
+        if (keysPressed['ArrowUp'])    panVelocityY =  1.1;
+        if (keysPressed['ArrowDown'])  panVelocityY = -1.1;
+
+        if (!isRightDragging) {
+          lon = (lon + panVelocityX + 360) % 360;
+          lat = Math.max(-24, Math.min(24, lat + panVelocityY));
+          panVelocityX *= 0.88;
+          panVelocityY *= 0.88;
+        }
+
+        camX += (mouseX - camX) * 0.25;
+        camY += (mouseY - camY) * 0.25;
+        mouseCamEl.style.left = `${camX}px`;
+        mouseCamEl.style.top = `${camY}px`;
+
+        const cw = panoCanvas.width;
+        const ch = panoCanvas.height;
+        const sw = PANO_W;
+        const sh = PANO_H;
+
+        const fovWidth = sw * 0.34;
+        const fovHeight = sh * 0.64;
+        const centerX = (lon / 360) * sw;
+        const centerY = ((90 - lat) / 180) * sh;
+
+        let sx = centerX - fovWidth / 2;
+        let sy = Math.max(0, Math.min(sh - fovHeight, centerY - fovHeight / 2));
+
+        panoCtx.clearRect(0, 0, cw, ch);
+
+        if (sx < 0) {
+          const leftPart = -sx;
+          const leftRatio = leftPart / fovWidth;
+          panoCtx.drawImage(panoSourceCanvas, sw + sx, sy, leftPart, fovHeight, 0, 0, cw * leftRatio, ch);
+          panoCtx.drawImage(panoSourceCanvas, 0, sy, fovWidth - leftPart, fovHeight, cw * leftRatio, 0, cw * (1 - leftRatio), ch);
+        } else if (sx + fovWidth > sw) {
+          const rightPart = sw - sx;
+          const rightRatio = rightPart / fovWidth;
+          panoCtx.drawImage(panoSourceCanvas, sx, sy, rightPart, fovHeight, 0, 0, cw * rightRatio, ch);
+          panoCtx.drawImage(panoSourceCanvas, 0, sy, fovWidth - rightPart, fovHeight, cw * rightRatio, 0, cw * (1 - rightRatio), ch);
+        } else {
+          panoCtx.drawImage(panoSourceCanvas, sx, sy, fovWidth, fovHeight, 0, 0, cw, ch);
+        }
+
+
+        const lcdRect = document.getElementById('lcd-live-canvas').getBoundingClientRect();
+        const wsRect = panoCanvas.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(cw - 164, lcdRect.left - wsRect.left));
+        const relY = Math.max(0, Math.min(ch - 126, lcdRect.top - wsRect.top));
+
+        lcdCtx.save();
+        lcdCtx.filter = getFilterCSS(currentFilter);
+        lcdCtx.drawImage(panoCanvas, relX, relY, 164, 126, 0, 0, 164, 126);
+        lcdCtx.restore();
+      }
+      requestAnimationFrame(renderLoop);
+    }
+
+    /* ============================================================
+       MOUSE & KEYBOARD EVENTS
+       ============================================================ */
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      updateCameraCursorVisibility(e.target);
+
+      if (isRightDragging) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        lon = (dragStartLon - dx * 0.16 + 360) % 360;
+        lat = Math.max(-24, Math.min(24, dragStartLat + dy * 0.12));
+        panVelocityX = -dx * 0.015;
+      }
+    });
+
+    workspaceEl.addEventListener('mousedown', (e) => {
+      if (e.target.closest('#hud-bottom-bar') || e.target.closest('#hud-top-bar')) return;
+
+      if (e.button === 2) {
+        isRightDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragStartLon = lon;
+        dragStartLat = lat;
+      } else if (e.button === 0 && isPointerInside360) {
+        triggerSimulatedCapture();
+      }
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 2) {
+        isRightDragging = false;
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) &&
+          document.getElementById('stage-capture').classList.contains('active')) {
+        e.preventDefault();
+      }
+
+      if (e.code === 'Space' && document.getElementById('stage-capture').classList.contains('active')) {
+        e.preventDefault();
+        if (!document.getElementById('preview-modal').classList.contains('open')) {
+          triggerSimulatedCapture();
+        }
+      } else if (e.code === 'Escape') {
+        document.getElementById('exh-lightbox').classList.remove('open');
+      }
+
+      if (document.getElementById('stage-capture').classList.contains('active')) {
+        const toneMap = {
+          'Digit1': 'none',
+          'Digit2': 'warm',
+          'Digit3': 'cool',
+          'Digit4': 'faded',
+          'Digit5': 'mono'
+        };
+        if (toneMap[e.code]) {
+          const key = toneMap[e.code];
+          const btn = document.querySelector(`.filter-btn[data-filter="${key}"]`);
+          setFilter(btn, key);
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keysPressed[e.code] = false;
+    });
+
+    /* ============================================================
+       SIMULATED CAMERA IMPERFECTION ENGINE (EVERY SHOT IS IMPERFECT)
+       ============================================================ */
+    function playShutterSound() {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.09);
+      } catch (err) {}
+    }
+
+    function triggerSimulatedCapture() {
+      if (isCapturing || shotsTaken >= MAX_SHOTS) {
+        if (shotsTaken >= MAX_SHOTS && keptPhotos.length >= 3) goToCuration();
+        return;
+      }
+
+      isCapturing = true;
+      const reticle = document.getElementById('reticle-box');
+      reticle.classList.add('hunting');
+
+      setTimeout(() => {
+        reticle.classList.remove('hunting');
+        reticle.classList.add('locked');
+        playShutterSound();
+
+        const flash = document.getElementById('shutter-flash');
+        flash.style.opacity = '0.78';
+        setTimeout(() => { flash.style.opacity = '0'; }, 120);
+
+        const captureResult = renderImperfectPhotograph();
+        shotsTaken++;
+        refreshTrayUI();
+
+        setTimeout(() => {
+          reticle.classList.remove('locked');
+          isCapturing = false;
+          pendingCapture = captureResult;
+          document.getElementById('preview-img').src = captureResult.dataUrl;
+          document.getElementById('preview-imperfection-label').textContent = `IMPERFECTION: ${captureResult.imperfectionType}`;
+          document.getElementById('preview-modal').classList.add('open');
+          mouseCamEl.style.opacity = '0';
+        }, 180);
+      }, 220);
+    }
+
+    function renderImperfectPhotograph() {
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 640;
+      outCanvas.height = 480;
+      const ctx = outCanvas.getContext('2d');
+
+      const lcdRect = document.getElementById('lcd-live-canvas').getBoundingClientRect();
+      const wsRect = panoCanvas.getBoundingClientRect();
+      const cropX = Math.max(0, Math.min(panoCanvas.width - 220, (lcdRect.left - wsRect.left) - 28));
+      const cropY = Math.max(0, Math.min(panoCanvas.height - 165, (lcdRect.top - wsRect.top) - 20));
+      const cropW = 220;
+      const cropH = 165;
+
+      const roll = Math.random();
+      let imperfectionType = 'MISSED FOCUS · SOFT OPTICS';
+      let baseFilter = getFilterCSS(currentFilter);
+
+      ctx.save();
+      if (roll < 0.28) {
+        imperfectionType = 'MISSED FOCUS · SOFT OPTICS';
+        ctx.filter = `${baseFilter === 'none' ? '' : baseFilter} blur(4.4px)`;
+        ctx.drawImage(panoCanvas, cropX - 8, cropY - 6, cropW + 16, cropH + 12, -16, -12, 672, 504);
+      } else if (roll < 0.54) {
+        imperfectionType = 'MOTION BLUR · SHUTTER DRAG';
+        ctx.filter = `${baseFilter === 'none' ? '' : baseFilter} blur(2.2px)`;
+        for (let i = 0; i < 6; i++) {
+          ctx.globalAlpha = 0.24;
+          ctx.drawImage(panoCanvas, cropX + i * 4, cropY, cropW, cropH, i * 8, 0, 640, 480);
+        }
+        ctx.globalAlpha = 1;
+      } else if (roll < 0.78) {
+        imperfectionType = 'CAMERA SHAKE · HAND TREMOR';
+        ctx.filter = `${baseFilter === 'none' ? '' : baseFilter} blur(1.2px)`;
+        ctx.drawImage(panoCanvas, cropX, cropY, cropW, cropH, 0, 0, 640, 480);
+        ctx.globalAlpha = 0.45;
+        ctx.drawImage(panoCanvas, cropX + 6, cropY - 5, cropW, cropH, 14, -12, 640, 480);
+        ctx.globalAlpha = 1;
+      } else {
+        imperfectionType = 'UNEXPECTED FRAMING · TILTED CROP';
+        ctx.filter = `${baseFilter === 'none' ? '' : baseFilter} blur(1.5px)`;
+        ctx.translate(320, 240);
+        ctx.rotate((Math.random() > 0.5 ? 1 : -1) * 0.085);
+        ctx.drawImage(panoCanvas, cropX + 28, cropY - 16, cropW, cropH, -350, -262, 700, 524);
+      }
+      ctx.restore();
+
+      const leak = ctx.createLinearGradient(0, 0, 220, 480);
+      leak.addColorStop(0, 'rgba(255, 140, 60, 0.22)');
+      leak.addColorStop(1, 'rgba(255, 140, 60, 0)');
+      ctx.fillStyle = leak;
+      ctx.fillRect(0, 0, 640, 480);
+
+      const vig = ctx.createRadialGradient(320, 240, 150, 320, 240, 400);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.32)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, 640, 480);
+
+      return {
+        id: 'photo_' + Date.now() + '_' + shotsTaken,
+        dataUrl: outCanvas.toDataURL('image/jpeg', 0.88),
+        imperfectionType
+      };
+    }
+
+    function keepCurrentPhoto() {
+      if (pendingCapture) {
+        keptPhotos.push(pendingCapture);
+        pendingCapture = null;
+      }
+      document.getElementById('preview-modal').classList.remove('open');
+      refreshTrayUI();
+
+      if (shotsTaken >= MAX_SHOTS && keptPhotos.length >= 3) {
+        goToCuration();
+      }
+    }
+
+    function discardCurrentPhoto() {
+      pendingCapture = null;
+      document.getElementById('preview-modal').classList.remove('open');
+      refreshTrayUI();
+    }
+
+    /* ============================================================
+       STAGE 4: MEMORY CURATION (3 TO 6 PHOTOS)
+       ============================================================ */
+    function goToCuration() {
+      mouseCamEl.style.opacity = '0';
+      goToStage('stage-curate', '04 / SELECT MEMORIES');
+      const strip = document.getElementById('curate-strip');
+      strip.innerHTML = '';
+
+      keptPhotos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'curate-card' + (selectedMemoryIds.has(photo.id) ? ' selected' : '');
+        card.innerHTML = `
+          <div class="curate-select-badge">${selectedMemoryIds.has(photo.id) ? '✓' : idx + 1}</div>
+          <img src="${photo.dataUrl}" alt="Kept moment ${idx + 1}" />
+          <div style="margin-top:10px; font-family:var(--font-mono); font-size:10px; color:var(--ink-muted);">
+            ${photo.imperfectionType}
+          </div>
+        `;
+        card.onclick = () => toggleMemorySelection(photo.id);
+        strip.appendChild(card);
+      });
+      updateCurationControls();
+    }
+
+    function toggleMemorySelection(id) {
+      if (selectedMemoryIds.has(id)) {
+        selectedMemoryIds.delete(id);
+      } else if (selectedMemoryIds.size < 6) {
+        selectedMemoryIds.add(id);
+      }
+      goToCuration();
+    }
+
+    function updateCurationControls() {
+      const count = selectedMemoryIds.size;
+      document.getElementById('curate-counter').textContent = `SELECTED: ${count} / 6`;
+      const btn = document.getElementById('btn-create-exhibition');
+      if (count >= 3 && count <= 6) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      } else {
+        btn.disabled = true;
+        btn.style.opacity = '0.45';
+      }
+    }
+
+    function returnToCapture() {
+      goToStage('stage-capture', '03 / LIVING 360° PARK');
+    }
+
+    /* ============================================================
+       STAGE 5: HORIZONTAL SUSPENDED EXHIBITION
+       ============================================================ */
+    function buildExhibition() {
+      mouseCamEl.style.opacity = '0';
+      goToStage('stage-exhibition', '05 / MEMORY EXHIBITION');
+      const wall = document.getElementById('exh-wall');
+      const svg = document.getElementById('thread-svg-layer');
+
+      wall.querySelectorAll('.suspended-photo-node').forEach(n => n.remove());
+      svg.innerHTML = '';
+
+      const chosenPhotos = keptPhotos.filter(p => selectedMemoryIds.has(p.id));
+
+      const layoutPositions = [
+        { x: 130, y: 95, rot: -2.5 },
+        { x: 350, y: 185, rot: 2.0 },
+        { x: 570, y: 85, rot: -1.5 },
+        { x: 790, y: 175, rot: 3.0 },
+        { x: 240, y: 345, rot: 1.8 },
+        { x: 680, y: 335, rot: -2.2 }
+      ];
+
+      const nodeCenters = [];
+
+      chosenPhotos.forEach((photo, i) => {
+        const pos = layoutPositions[i % layoutPositions.length];
+        const node = document.createElement('div');
+        node.className = 'suspended-photo-node';
+        node.style.left = `${pos.x}px`;
+        node.style.top = `${pos.y}px`;
+        node.style.transform = `rotate(${pos.rot}deg)`;
+        node.style.opacity = '0';
+
+        node.innerHTML = `
+          <img src="${photo.dataUrl}" alt="Exhibited memory ${i + 1}" />
+          <div class="suspended-node-label">
+            <span>PL. 0${i + 1}</span>
+            <span>CLICK TO VIEW</span>
+          </div>
+        `;
+
+        node.onclick = () => openLightbox(photo.dataUrl, `PLATE 0${i + 1} · ${photo.imperfectionType}`);
+        wall.appendChild(node);
+
+        setTimeout(() => {
+          node.style.opacity = '1';
+        }, 260 * (i + 1));
+
+        const cord = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        cord.setAttribute('x1', pos.x + 87);
+        cord.setAttribute('y1', 34);
+        cord.setAttribute('x2', pos.x + 87);
+        cord.setAttribute('y2', pos.y);
+        cord.setAttribute('stroke', '#7D6B58');
+        cord.setAttribute('stroke-width', '1.4');
+        svg.appendChild(cord);
+
+        nodeCenters.push({
+          tlX: pos.x + 6,
+          tlY: pos.y + 6,
+          brX: pos.x + 169,
+          brY: pos.y + 185
+        });
+      });
+
+      for (let i = 0; i < nodeCenters.length; i++) {
+        const a = nodeCenters[i];
+        const b = nodeCenters[(i + 1) % nodeCenters.length];
+        const c = nodeCenters[(i + 2) % nodeCenters.length];
+
+        if (b) {
+          const redLine1 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          redLine1.setAttribute('x1', a.brX);
+          redLine1.setAttribute('y1', a.brY);
+          redLine1.setAttribute('x2', b.tlX);
+          redLine1.setAttribute('y2', b.tlY);
+          redLine1.setAttribute('stroke', '#B8332A');
+          redLine1.setAttribute('stroke-width', '1.15');
+          redLine1.setAttribute('stroke-opacity', '0.78');
+          svg.appendChild(redLine1);
+        }
+
+        if (c && chosenPhotos.length > 3) {
+          const redLine2 = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          redLine2.setAttribute('x1', a.tlX);
+          redLine2.setAttribute('y1', a.brY);
+          redLine2.setAttribute('x2', c.brX);
+          redLine2.setAttribute('y2', c.tlY);
+          redLine2.setAttribute('stroke', '#B8332A');
+          redLine2.setAttribute('stroke-width', '0.9');
+          redLine2.setAttribute('stroke-opacity', '0.52');
+          svg.appendChild(redLine2);
+        }
+      }
+    }
+
+    function openLightbox(imgSrc, captionText) {
+      document.getElementById('lightbox-img').src = imgSrc;
+      document.getElementById('lightbox-caption').textContent = captionText;
+      document.getElementById('exh-lightbox').classList.add('open');
+    }
+
+    function closeLightbox(e) {
+      if (e.target.id === 'exh-lightbox') {
+        document.getElementById('exh-lightbox').classList.remove('open');
+      }
+    }
+
+    // Initialize App
+    renderLandingStampCollage();
+    renderLoop();
+  </script>
+</body>
+</html>
